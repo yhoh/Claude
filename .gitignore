@@ -11,6 +11,7 @@ __pycache__/
 # 패키징
 build/
 dist/
+*.spec
 *.egg-info/
 .eggs/
 
@@ -32,3 +33,8 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 샘플 로그 파일 (커밋하지 않음)
+*.log
+*.txt
+!requirements*.txt

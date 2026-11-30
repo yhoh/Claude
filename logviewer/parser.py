@@ -110,10 +110,27 @@ def parse_line(number: int, text: str) -> LogLine:
     )
 
 
+# 앞 줄에 이어지는 줄(스택 트레이스 등)로 보는 패턴
+CONTINUATION_PATTERN = re.compile(
+    r"^(?:\s+\S|Traceback \(most recent call last\)|Caused by:|\.\.\. \d+ more)"
+)
+
+
+def is_continuation(text: str) -> bool:
+    """앞 줄 메시지에 이어지는 줄인지 판단한다.
+
+    들여쓰기로 시작하는 줄과 흔한 스택 트레이스 머리말만 이어지는 줄로 본다.
+    '[C] ...'처럼 줄 첫머리부터 시작하는 줄은 새 메시지로 본다.
+    """
+    return bool(CONTINUATION_PATTERN.match(text))
+
+
 def parse_lines(lines) -> list[LogLine]:
     """여러 줄을 파싱한다.
 
-    레벨이나 시간이 없는 줄(예: 스택 트레이스)은 바로 위 줄의 값을 이어받는다.
+    시간이 없는 줄은 바로 위 줄의 시간을 이어받는다 (시간 범위 필터용).
+    레벨은 스택 트레이스처럼 앞 줄에 이어지는 줄(is_continuation)만 이어받고,
+    그 밖의 줄은 그 줄에 쓰인 레벨만 가진다.
     """
     result: list[LogLine] = []
     last_level: str | None = None
@@ -123,14 +140,15 @@ def parse_lines(lines) -> list[LogLine]:
         timestamp = parse_timestamp(text)
         if timestamp is not None:
             last_timestamp = timestamp
-            last_level = level  # 새 레코드 시작: 레벨도 새로 정한다
-        elif level is not None:
-            last_level = level
+        if level is None and is_continuation(text):
+            level = last_level
+        else:
+            last_level = level  # 새 메시지: 레벨 상속을 여기서 끊는다
         result.append(
             LogLine(
                 number=index,
                 text=text,
-                level=level if level is not None else last_level,
+                level=level,
                 timestamp=timestamp if timestamp is not None else last_timestamp,
             )
         )

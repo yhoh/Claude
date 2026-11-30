@@ -18,7 +18,7 @@ SAMPLE = [
     "2024-01-01 10:00:05 DEBUG config loaded",
     "2024-01-01 10:01:00 WARN disk usage 85%",
     "2024-01-01 10:02:00 ERROR connection refused db01",
-    "Traceback line",
+    "  at Connection.open",
     "2024-01-01 10:03:00 INFO request /api/users",
     "2024-01-01 10:04:00 ERROR timeout db02",
 ]
