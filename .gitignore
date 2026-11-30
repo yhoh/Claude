@@ -11,6 +11,7 @@ __pycache__/
 # 패키징
 build/
 dist/
+*.spec
 *.egg-info/
 .eggs/
 
