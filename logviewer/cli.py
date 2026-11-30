@@ -12,7 +12,7 @@ from . import __version__
 from .filters import SEPARATOR, FilterOptions, compile_pattern, filter_lines, matches, parse_levels
 from .highlight import build_rules, color_level, highlight, should_use_color, style
 from .loader import UnsupportedFileError, detect_encoding, read_lines, validate_path
-from .parser import LogLine, normalize_level, parse_lines, parse_timestamp_arg
+from .parser import LogLine, is_continuation, normalize_level, parse_lines, parse_timestamp_arg
 from .stats import compute_stats, format_stats
 
 EXIT_OK = 0
@@ -198,8 +198,8 @@ def follow_file(
                 pending = ""
                 number += 1
                 parsed = parse_lines([text])[0]
-                # 레벨 없는 줄은 바로 위 줄의 레벨을 이어받는다
-                if parsed.level is None and parsed.timestamp is None:
+                # 스택 트레이스처럼 이어지는 줄만 바로 위 줄의 레벨을 이어받는다
+                if parsed.level is None and is_continuation(text):
                     parsed = LogLine(parsed.number, parsed.text, last_level, None)
                 else:
                     last_level = parsed.level

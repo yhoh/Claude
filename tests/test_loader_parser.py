@@ -72,3 +72,30 @@ def test_multiline_inherits_level_and_time():
     assert parsed[1].timestamp == datetime(2024, 1, 1, 10, 0, 0)
     assert parsed[2].level == "INFO"
     assert [line.number for line in parsed] == [1, 2, 3]
+
+
+def test_level_applies_only_to_its_own_line():
+    # 실제 장비 로그 형식: [C-ERR] 다음 줄들은 에러가 아니다
+    lines = [
+        "[C] 485Wk>oru(1)Loc(10)",
+        "[C-ERR] process_rs485_wk.c (1820) Err!oruDevId(1)Loc:10",
+        "[C] ReqIRspBdCst",
+        "485 TX: A5 AA AA 01 00 0C",
+        "(0)485 RX: A5 AA AA 10 00 08",
+        "  ORU dev_id = 0x01",
+    ]
+    assert [line.level for line in parse_lines(lines)] == [None, "ERROR", None, None, None, None]
+
+
+def test_continuation_lines_inherit_level():
+    lines = [
+        "2024-01-01 10:00:00 ERROR boom",
+        "Traceback (most recent call last):",
+        '  File "app.py", line 1, in <module>',
+        "\tat com.example.Main.run(Main.java:10)",
+        "Caused by: java.io.IOException",
+        "... 3 more",
+        "next message without level",
+    ]
+    levels = [line.level for line in parse_lines(lines)]
+    assert levels == ["ERROR"] * 6 + [None]
