@@ -90,27 +90,36 @@ def build_rules(
     return rules
 
 
-def highlight(text: str, rules: list[HighlightRule]) -> str:
-    """규칙에 맞는 부분에 색을 입힌다.
+def find_spans(text: str, rules: list[HighlightRule]) -> list[tuple[int, int, str]]:
+    """규칙에 맞는 구간을 (시작, 끝, 색) 목록으로 돌려준다. 구간끼리 겹치지 않는다.
 
     여러 규칙이 겹치면 먼저 시작하는 것, 같으면 앞 규칙이 이긴다.
     """
-    if not rules:
-        return text
     spans: list[tuple[int, int, str]] = []
     for rule in rules:
         for match in rule.pattern.finditer(text):
             if match.start() != match.end():  # 빈 매치는 무시
                 spans.append((match.start(), match.end(), rule.color))
-    if not spans:
-        return text
     # 시작 위치 순서로 정렬하되, 같은 위치면 규칙 순서(안정 정렬) 유지
     spans.sort(key=lambda span: span[0])
-    pieces = []
+    result = []
     cursor = 0
     for start, end, color in spans:
         if start < cursor:
             continue  # 이미 칠한 부분과 겹치면 건너뜀
+        result.append((start, end, color))
+        cursor = end
+    return result
+
+
+def highlight(text: str, rules: list[HighlightRule]) -> str:
+    """규칙에 맞는 부분에 ANSI 색을 입힌다."""
+    spans = find_spans(text, rules) if rules else []
+    if not spans:
+        return text
+    pieces = []
+    cursor = 0
+    for start, end, color in spans:
         pieces.append(text[cursor:start])
         pieces.append(style(text[start:end], color, bold=True, background=True))
         cursor = end
