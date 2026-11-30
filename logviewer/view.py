@@ -107,6 +107,27 @@ def build_view(lines: list[LogLine], settings: ViewSettings) -> ViewResult:
     return ViewResult(rows=rows, match_count=len(matched), total_count=len(lines), matched_lines=matched)
 
 
+def has_search_criteria(settings: ViewSettings) -> bool:
+    """검색(필터) 조건이 하나라도 있는지 본다. 강조와 앞뒤 줄 수는 조건이 아니다."""
+    return bool(
+        settings.include.strip()
+        or settings.exclude.strip()
+        or settings.since.strip()
+        or settings.until.strip()
+        or set(settings.levels) != set(ALL_LEVEL_CHOICES)
+    )
+
+
+def build_full_view(lines: list[LogLine], settings: ViewSettings) -> ViewResult:
+    """필터 없이 전체 줄에 강조만 적용한 결과 (창 A용)."""
+    full_settings = ViewSettings(
+        regex=settings.regex,
+        ignore_case=settings.ignore_case,
+        highlights=list(settings.highlights),
+    )
+    return build_view(lines, full_settings)
+
+
 def export_text(result: ViewResult) -> str:
     """필터 결과를 파일로 저장할 문자열로 만든다."""
     parts = []

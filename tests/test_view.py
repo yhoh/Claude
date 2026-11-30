@@ -76,3 +76,22 @@ def test_export_text():
     )
     result = build_view(SAMPLE, ViewSettings(include="DEBUG|users", regex=True, context=1))
     assert "--" in export_text(result).splitlines()
+
+
+def test_has_search_criteria():
+    from logviewer.view import has_search_criteria
+
+    assert not has_search_criteria(ViewSettings())
+    assert not has_search_criteria(ViewSettings(context=3, highlights=[("x", "red")]))
+    assert has_search_criteria(ViewSettings(include="db"))
+    assert has_search_criteria(ViewSettings(levels={"ERROR"}))
+    assert has_search_criteria(ViewSettings(since="2024-01-01"))
+
+
+def test_build_full_view_ignores_filter_but_keeps_highlight():
+    from logviewer.view import build_full_view
+
+    settings = ViewSettings(include="db01", levels={"ERROR"}, highlights=[("INFO", "green")])
+    result = build_full_view(SAMPLE, settings)
+    assert numbers(result) == [1, 2, 3, 4, 5, 6, 7]
+    assert result.rows[0].spans == [(20, 24, "green")]
