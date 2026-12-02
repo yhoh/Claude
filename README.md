@@ -109,3 +109,6 @@ python -m logviewer app.log --stats
 # 실시간으로 ERROR만 따라가기
 python -m logviewer app.log -f -l error -H ERROR=red
 ```
+
+## 맨몸 운동 앱
+이 저장소에는 맨몸 운동 계획·기록 안드로이드 앱도 들어 있습니다. 설치 방법은 [workout-app/README.md](workout-app/README.md)를 보세요.
