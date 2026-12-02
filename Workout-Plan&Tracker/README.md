@@ -41,7 +41,7 @@ APK는 안드로이드 앱 설치 파일입니다. 코드가 GitHub에 올라가
 2. **저장소 받기**
    - GitHub Desktop 또는 `git clone https://github.com/yhoh/Claude.git` 으로 저장소를 PC에 받습니다.
 3. **프로젝트 열기**
-   - Android Studio → **Open** → 저장소 안의 `workout-app` 폴더를 고릅니다. (저장소 최상위 폴더가 아닙니다)
+   - Android Studio → **Open** → 저장소 안의 `Workout-Plan&Tracker` 폴더를 고릅니다. (저장소 최상위 폴더가 아닙니다)
    - 처음 열면 필요한 파일을 내려받느라 몇 분 걸립니다. 아래쪽 진행 표시가 끝날 때까지 기다립니다.
 4. **휴대폰 준비 (USB 디버깅)**
    - 휴대폰 **설정 → 휴대전화 정보 → 소프트웨어 정보 → 빌드번호**를 7번 누르면 "개발자 모드"가 켜집니다.
@@ -54,7 +54,7 @@ APK는 안드로이드 앱 설치 파일입니다. 코드가 GitHub에 올라가
 ## 폴더 구성
 
 ```
-workout-app/
+Workout-Plan&Tracker/
 ├── app/
 │   ├── build.gradle.kts              앱 설정 (SDK 버전, 라이브러리)
 │   └── src/
@@ -75,7 +75,7 @@ workout-app/
 Android SDK가 설치된 PC에서:
 
 ```bash
-cd workout-app
+cd "Workout-Plan&Tracker"
 ./gradlew testDebugUnitTest   # 단위 테스트
 ./gradlew assembleDebug       # APK 만들기 → app/build/outputs/apk/debug/app-debug.apk
 ```
