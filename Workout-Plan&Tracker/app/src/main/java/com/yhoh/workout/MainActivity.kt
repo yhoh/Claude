@@ -4,58 +4,68 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.yhoh.workout.data.ExerciseCatalog
+import com.yhoh.workout.ui.ExerciseDetailScreen
+import com.yhoh.workout.ui.ExerciseListScreen
+import com.yhoh.workout.ui.HomeScreen
+import com.yhoh.workout.ui.WorkoutViewModel
 import com.yhoh.workout.ui.theme.WorkoutTheme
-import java.time.LocalDate
 
-// 앱의 시작 화면. 1단계에서는 앱이 설치되고 실행되는지만 확인한다.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             WorkoutTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    HomeScreen(
-                        greeting = todayGreeting(LocalDate.now()),
-                        modifier = Modifier.padding(innerPadding),
-                    )
-                }
+                WorkoutApp()
             }
         }
     }
 }
 
+// 화면 이동: 홈 → 운동 목록 → 운동 상세
 @Composable
-fun HomeScreen(greeting: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(text = "맨몸 운동", style = MaterialTheme.typography.headlineLarge)
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(text = greeting, style = MaterialTheme.typography.bodyLarge)
-    }
-}
+fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
+    val navController = rememberNavController()
+    val summaries by viewModel.todaySummaries.collectAsStateWithLifecycle()
 
-@Preview(showBackground = true)
-@Composable
-fun HomeScreenPreview() {
-    WorkoutTheme {
-        HomeScreen(greeting = todayGreeting(LocalDate.of(2026, 12, 2)))
+    NavHost(navController = navController, startDestination = "home") {
+        composable("home") {
+            HomeScreen(
+                today = viewModel.today,
+                summaries = summaries,
+                onAddWorkout = { navController.navigate("exercises") },
+                onOpenExercise = { id -> navController.navigate("exercise/$id") },
+            )
+        }
+        composable("exercises") {
+            ExerciseListScreen(
+                onBack = { navController.popBackStack() },
+                onOpenExercise = { id -> navController.navigate("exercise/$id") },
+            )
+        }
+        composable("exercise/{id}") { entry ->
+            val exercise = entry.arguments?.getString("id")?.let { ExerciseCatalog.find(it) }
+            if (exercise == null) {
+                // 없는 운동이면 이전 화면으로 돌아간다.
+                LaunchedEffect(Unit) { navController.popBackStack() }
+                return@composable
+            }
+            ExerciseDetailScreen(
+                exercise = exercise,
+                todaySummary = summaries.firstOrNull { it.exercise.id == exercise.id },
+                onBack = { navController.popBackStack() },
+                onAddSet = { amount -> viewModel.addSet(exercise.id, amount) },
+                onDeleteSet = { id -> viewModel.deleteSet(id) },
+            )
+        }
     }
 }
