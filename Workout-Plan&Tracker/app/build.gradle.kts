@@ -12,8 +12,21 @@ android {
         applicationId = "com.yhoh.workout"
         minSdk = 26 // 안드로이드 8.0 이상
         targetSdk = 35
-        versionCode = 1
+        // GitHub Actions에서는 실행 번호를 버전 번호로 써서 새 빌드일수록 숫자가 커지게 한다.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.1.0"
+    }
+
+    // 개인용 디버그 서명 키를 저장소에 함께 둔다.
+    // 어디서 빌드해도 같은 키로 서명되어야 새 APK를 기존 앱 위에 덮어쓰기 설치할 수 있다.
+    // (Play 스토어 출시용 키는 따로 만들고 저장소에 올리지 않는다.)
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
