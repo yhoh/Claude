@@ -35,9 +35,9 @@ fun formatAmount(measure: MeasureType, amount: Int): String = when (measure) {
 fun ExerciseSummary.describe(): String =
     "${setCount}세트 · 총 ${formatAmount(exercise.measure, total)}"
 
-// 새 세트를 기록할 때 처음 보여 줄 값: 마지막 기록이 있으면 그 값, 없으면 기본값
-fun suggestedAmount(measure: MeasureType, lastAmount: Int?): Int =
-    lastAmount ?: when (measure) {
+// 새 세트를 기록할 때 처음 보여 줄 값: 마지막 기록 → 루틴 목표 → 기본값 순서로 고른다.
+fun suggestedAmount(measure: MeasureType, lastAmount: Int?, targetAmount: Int? = null): Int =
+    lastAmount ?: targetAmount ?: when (measure) {
         MeasureType.REPS -> 10
         MeasureType.SECONDS -> 30
     }
