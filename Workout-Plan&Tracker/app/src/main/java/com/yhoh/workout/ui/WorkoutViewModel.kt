@@ -40,6 +40,10 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
     val todaySummaries: StateFlow<List<ExerciseSummary>> =
         todaySummaryFlow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    // 모든 세트 기록 (달력, 진척 그래프용)
+    val allRecords: StateFlow<List<SetRecord>> =
+        setDao.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     // 요일(1~7)별 루틴 항목
     val routineByDay: StateFlow<Map<Int, List<RoutineItem>>> =
         routineDao.observeAll()

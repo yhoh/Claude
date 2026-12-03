@@ -38,6 +38,9 @@ interface SetRecordDao {
 
     @Query("SELECT * FROM set_records WHERE epochDay = :epochDay ORDER BY createdAt")
     suspend fun getDay(epochDay: Long): List<SetRecord>
+
+    @Query("SELECT * FROM set_records ORDER BY epochDay, createdAt")
+    fun observeAll(): Flow<List<SetRecord>>
 }
 
 // 1판 → 2판: 주간 루틴 표를 새로 만든다. 기존 세트 기록은 그대로 둔다.
