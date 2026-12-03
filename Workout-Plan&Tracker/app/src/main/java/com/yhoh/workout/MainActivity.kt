@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,10 +22,13 @@ import com.yhoh.workout.data.dayLabel
 import com.yhoh.workout.reminder.ReminderNotifier
 import com.yhoh.workout.ui.ExerciseDetailScreen
 import com.yhoh.workout.ui.ExerciseListScreen
+import com.yhoh.workout.ui.HistoryScreen
 import com.yhoh.workout.ui.HomeScreen
+import com.yhoh.workout.ui.ProgressScreen
 import com.yhoh.workout.ui.RoutineScreen
 import com.yhoh.workout.ui.WorkoutViewModel
 import com.yhoh.workout.ui.theme.WorkoutTheme
+import java.time.YearMonth
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,6 +53,10 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
     val reminder by viewModel.reminder.collectAsStateWithLifecycle()
     // 루틴 화면에서 고른 요일 (처음에는 오늘)
     var routineDay by rememberSaveable { mutableIntStateOf(viewModel.today.dayOfWeek.value) }
+    val allRecords by viewModel.allRecords.collectAsStateWithLifecycle()
+    // 달력에서 보고 있는 달과 고른 날짜 (처음에는 오늘)
+    var historyMonth by remember { mutableStateOf(YearMonth.from(viewModel.today)) }
+    var historyDate by remember { mutableStateOf(viewModel.today) }
 
     NavHost(navController = navController, startDestination = "home") {
         composable("home") {
@@ -56,6 +65,7 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
                 summaries = summaries,
                 todayRoutine = todayRoutine,
                 onOpenRoutine = { navController.navigate("routine") },
+                onOpenHistory = { navController.navigate("history") },
                 onAddWorkout = { navController.navigate("exercises") },
                 onOpenExercise = { id -> navController.navigate("exercise/$id") },
             )
@@ -93,6 +103,28 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
                 onAddExercise = { day -> navController.navigate("routine/pick/$day") },
                 onUpdateItem = viewModel::updateRoutineItem,
                 onDeleteItem = viewModel::deleteRoutineItem,
+            )
+        }
+        composable("history") {
+            HistoryScreen(
+                today = viewModel.today,
+                records = allRecords,
+                month = historyMonth,
+                onMonthChange = { historyMonth = it },
+                selectedDate = historyDate,
+                onSelectDate = { historyDate = it },
+                onBack = { navController.popBackStack() },
+                onOpenProgress = { id -> navController.navigate(if (id == null) "progress" else "progress/$id") },
+            )
+        }
+        composable("progress") {
+            ProgressScreen(records = allRecords, initialExerciseId = null, onBack = { navController.popBackStack() })
+        }
+        composable("progress/{id}") { entry ->
+            ProgressScreen(
+                records = allRecords,
+                initialExerciseId = entry.arguments?.getString("id"),
+                onBack = { navController.popBackStack() },
             )
         }
         composable("routine/pick/{day}") { entry ->

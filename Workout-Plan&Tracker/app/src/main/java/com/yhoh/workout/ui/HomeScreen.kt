@@ -17,12 +17,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -47,6 +45,7 @@ fun HomeScreen(
     summaries: List<ExerciseSummary>,
     todayRoutine: List<RoutineProgress>,
     onOpenRoutine: () -> Unit,
+    onOpenHistory: () -> Unit,
     onAddWorkout: () -> Unit,
     onOpenExercise: (String) -> Unit,
 ) {
@@ -55,9 +54,8 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("맨몸 운동") },
                 actions = {
-                    IconButton(onClick = onOpenRoutine) {
-                        Icon(Icons.Filled.DateRange, contentDescription = "주간 루틴")
-                    }
+                    TextButton(onClick = onOpenRoutine) { Text("루틴") }
+                    TextButton(onClick = onOpenHistory) { Text("기록") }
                 },
             )
         },
