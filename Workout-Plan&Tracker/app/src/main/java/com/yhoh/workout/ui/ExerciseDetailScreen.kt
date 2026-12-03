@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import com.yhoh.workout.data.Exercise
 import com.yhoh.workout.data.ExerciseSummary
 import com.yhoh.workout.data.MeasureType
+import com.yhoh.workout.data.RoutineItem
+import com.yhoh.workout.data.describeTarget
 import com.yhoh.workout.data.describe
 import com.yhoh.workout.data.formatAmount
 import com.yhoh.workout.data.suggestedAmount
@@ -52,6 +54,7 @@ import kotlinx.coroutines.delay
 fun ExerciseDetailScreen(
     exercise: Exercise,
     todaySummary: ExerciseSummary?,
+    routineTarget: RoutineItem?,
     onBack: () -> Unit,
     onAddSet: (Int) -> Unit,
     onDeleteSet: (Long) -> Unit,
@@ -89,7 +92,7 @@ fun ExerciseDetailScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            RecordSection(exercise, todaySummary, onAddSet, onDeleteSet)
+            RecordSection(exercise, todaySummary, routineTarget, onAddSet, onDeleteSet)
 
             Text("하는 방법", style = MaterialTheme.typography.titleMedium)
             exercise.steps.forEachIndexed { index, step ->
@@ -115,12 +118,13 @@ fun ExerciseDetailScreen(
 private fun RecordSection(
     exercise: Exercise,
     todaySummary: ExerciseSummary?,
+    routineTarget: RoutineItem?,
     onAddSet: (Int) -> Unit,
     onDeleteSet: (Long) -> Unit,
 ) {
     val measure = exercise.measure
     val lastAmount = todaySummary?.sets?.lastOrNull()?.amount
-    var amount by rememberSaveable(exercise.id) { mutableIntStateOf(suggestedAmount(measure, lastAmount)) }
+    var amount by rememberSaveable(exercise.id) { mutableIntStateOf(suggestedAmount(measure, lastAmount, routineTarget?.targetAmount)) }
     val step = if (measure == MeasureType.REPS) 1 else 5
 
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -129,6 +133,14 @@ private fun RecordSection(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("오늘 기록", style = MaterialTheme.typography.titleMedium)
+            if (routineTarget != null) {
+                val done = todaySummary?.setCount ?: 0
+                Text(
+                    "오늘 루틴 목표: ${routineTarget.describeTarget(exercise)} (${done}/${routineTarget.targetSets}세트)",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
 
             // 값 조절: - [값] +
             Row(

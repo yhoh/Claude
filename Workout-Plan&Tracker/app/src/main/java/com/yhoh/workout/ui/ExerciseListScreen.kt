@@ -33,7 +33,11 @@ import com.yhoh.workout.data.MeasureType
 // 운동 목록: 부위별로 묶어서 보여 준다.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExerciseListScreen(onBack: () -> Unit, onOpenExercise: (String) -> Unit) {
+fun ExerciseListScreen(
+    onBack: () -> Unit,
+    onOpenExercise: (String) -> Unit,
+    title: String = "운동 고르기",
+) {
     val grouped = Category.entries.map { category ->
         category to ExerciseCatalog.all.filter { it.category == category }
     }.filter { it.second.isNotEmpty() }
@@ -41,7 +45,7 @@ fun ExerciseListScreen(onBack: () -> Unit, onOpenExercise: (String) -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("운동 고르기") },
+                title = { Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로")

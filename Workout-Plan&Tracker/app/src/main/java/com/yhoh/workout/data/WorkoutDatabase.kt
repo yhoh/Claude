@@ -9,6 +9,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 // 세트 하나의 기록. amount는 운동에 따라 횟수(회) 또는 시간(초)이다.
@@ -33,11 +35,30 @@ interface SetRecordDao {
 
     @Query("SELECT * FROM set_records WHERE epochDay = :epochDay ORDER BY createdAt")
     fun observeDay(epochDay: Long): Flow<List<SetRecord>>
+
+    @Query("SELECT * FROM set_records WHERE epochDay = :epochDay ORDER BY createdAt")
+    suspend fun getDay(epochDay: Long): List<SetRecord>
 }
 
-@Database(entities = [SetRecord::class], version = 1, exportSchema = false)
+// 1판 → 2판: 주간 루틴 표를 새로 만든다. 기존 세트 기록은 그대로 둔다.
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `routine_items` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`dayOfWeek` INTEGER NOT NULL, " +
+                "`exerciseId` TEXT NOT NULL, " +
+                "`targetSets` INTEGER NOT NULL, " +
+                "`targetAmount` INTEGER NOT NULL, " +
+                "`position` INTEGER NOT NULL)",
+        )
+    }
+}
+
+@Database(entities = [SetRecord::class, RoutineItem::class], version = 2, exportSchema = false)
 abstract class WorkoutDatabase : RoomDatabase() {
     abstract fun setRecordDao(): SetRecordDao
+    abstract fun routineDao(): RoutineDao
 
     companion object {
         @Volatile
@@ -50,7 +71,7 @@ abstract class WorkoutDatabase : RoomDatabase() {
                     context.applicationContext,
                     WorkoutDatabase::class.java,
                     "workout.db",
-                ).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
             }
     }
 }
