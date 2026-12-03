@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -36,6 +37,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -60,10 +65,33 @@ fun RoutineScreen(
     onReminderChange: (ReminderConfig) -> Unit,
     onBack: () -> Unit,
     onAddExercise: (Int) -> Unit,
+    onAddAllExercises: (Int) -> Unit,
+    onApplyToWeek: (Int) -> Unit,
     onUpdateItem: (RoutineItem) -> Unit,
     onDeleteItem: (Long) -> Unit,
 ) {
     val items = routineByDay[selectedDay].orEmpty()
+    var confirmApply by remember { mutableStateOf(false) }
+    if (confirmApply) {
+        val othersHaveRoutine = (1..7).any { it != selectedDay && !routineByDay[it].isNullOrEmpty() }
+        AlertDialog(
+            onDismissRequest = { confirmApply = false },
+            title = { Text("매일 똑같이 적용할까요?") },
+            text = {
+                Text(
+                    "${dayLabel(selectedDay)}요일 루틴(${items.size}개)을 나머지 모든 요일에 똑같이 넣어요." +
+                        if (othersHaveRoutine) "\n다른 요일에 있던 루틴은 지워져요." else "",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmApply = false
+                    onApplyToWeek(selectedDay)
+                }) { Text("적용") }
+            },
+            dismissButton = { TextButton(onClick = { confirmApply = false }) { Text("취소") } },
+        )
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -115,6 +143,16 @@ fun RoutineScreen(
                     Icon(Icons.Filled.Add, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("${dayLabel(selectedDay)}요일에 운동 추가")
+                }
+                OutlinedButton(onClick = { onAddAllExercises(selectedDay) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("모든 운동 한번에 추가 (3세트 기본)")
+                }
+                OutlinedButton(
+                    onClick = { confirmApply = true },
+                    enabled = items.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("이 루틴을 매일 똑같이 적용")
                 }
             }
         }

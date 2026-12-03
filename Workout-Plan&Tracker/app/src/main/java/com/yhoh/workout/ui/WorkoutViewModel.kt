@@ -10,7 +10,10 @@ import com.yhoh.workout.data.ReminderSettings
 import com.yhoh.workout.data.RoutineItem
 import com.yhoh.workout.data.RoutineProgress
 import com.yhoh.workout.data.SetRecord
+import androidx.room.withTransaction
 import com.yhoh.workout.data.WorkoutDatabase
+import com.yhoh.workout.data.allExercisesFor
+import com.yhoh.workout.data.copyRoutine
 import com.yhoh.workout.data.routineProgress
 import com.yhoh.workout.data.suggestedAmount
 import com.yhoh.workout.data.summarizeDay
@@ -95,6 +98,26 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
                     position = routineDao.nextPosition(dayOfWeek),
                 ),
             )
+        }
+    }
+
+    // 고른 요일에 아직 없는 운동을 모두 기본 목표로 추가한다.
+    fun addAllExercises(dayOfWeek: Int) {
+        viewModelScope.launch {
+            val items = allExercisesFor(dayOfWeek, routineDao.getDay(dayOfWeek))
+            if (items.isNotEmpty()) routineDao.insertAll(items)
+        }
+    }
+
+    // 고른 요일의 루틴을 나머지 6개 요일에 똑같이 넣는다. 다른 요일의 기존 루틴은 지운다.
+    fun applyToWholeWeek(dayOfWeek: Int) {
+        viewModelScope.launch {
+            db.withTransaction {
+                val source = routineDao.getDay(dayOfWeek)
+                val others = (1..7).filter { it != dayOfWeek }
+                others.forEach { routineDao.deleteDay(it) }
+                routineDao.insertAll(copyRoutine(source, others))
+            }
         }
     }
 
