@@ -29,6 +29,12 @@ interface RoutineDao {
     @Insert
     suspend fun insert(item: RoutineItem): Long
 
+    @Insert
+    suspend fun insertAll(items: List<RoutineItem>)
+
+    @Query("DELETE FROM routine_items WHERE dayOfWeek = :dayOfWeek")
+    suspend fun deleteDay(dayOfWeek: Int)
+
     @Update
     suspend fun update(item: RoutineItem)
 
@@ -44,6 +50,35 @@ interface RoutineDao {
     @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM routine_items WHERE dayOfWeek = :dayOfWeek")
     suspend fun nextPosition(dayOfWeek: Int): Int
 }
+
+// 그 요일에 아직 없는 운동을 모두 기본 목표(3세트 × 기본값)로 만든다. 목록 순서대로 뒤에 붙는다.
+fun allExercisesFor(
+    dayOfWeek: Int,
+    existing: List<RoutineItem>,
+    catalog: ExerciseCatalog = ExerciseCatalog,
+): List<RoutineItem> {
+    val have = existing.map { it.exerciseId }.toSet()
+    var position = (existing.maxOfOrNull { it.position } ?: -1) + 1
+    return catalog.all
+        .filter { it.id !in have }
+        .map { exercise ->
+            RoutineItem(
+                dayOfWeek = dayOfWeek,
+                exerciseId = exercise.id,
+                targetSets = 3,
+                targetAmount = suggestedAmount(exercise.measure, null),
+                position = position++,
+            )
+        }
+}
+
+// 한 요일의 루틴을 다른 요일들로 복사한 새 항목들 (id는 새로 매긴다)
+fun copyRoutine(source: List<RoutineItem>, targetDays: List<Int>): List<RoutineItem> =
+    targetDays.flatMap { day ->
+        source.sortedBy { it.position }.mapIndexed { index, item ->
+            item.copy(id = 0, dayOfWeek = day, position = index)
+        }
+    }
 
 // 요일 짧은 이름: 1 → "월"
 fun dayLabel(dayOfWeek: Int): String = when (DayOfWeek.of(dayOfWeek)) {

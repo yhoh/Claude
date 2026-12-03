@@ -101,6 +101,8 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
                 onReminderChange = viewModel::setReminder,
                 onBack = { navController.popBackStack() },
                 onAddExercise = { day -> navController.navigate("routine/pick/$day") },
+                onAddAllExercises = viewModel::addAllExercises,
+                onApplyToWeek = viewModel::applyToWholeWeek,
                 onUpdateItem = viewModel::updateRoutineItem,
                 onDeleteItem = viewModel::deleteRoutineItem,
             )
