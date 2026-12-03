@@ -1,6 +1,7 @@
 package com.yhoh.workout
 
 import com.yhoh.workout.data.ExerciseCatalog
+import com.yhoh.workout.data.MeasureType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -9,9 +10,9 @@ import org.junit.Test
 
 class ExerciseCatalogTest {
     @Test
-    fun hasSixteenExercisesWithUniqueIds() {
+    fun hasThirteenExercisesWithUniqueIds() {
         val ids = ExerciseCatalog.all.map { it.id }
-        assertEquals(16, ids.size)
+        assertEquals(13, ids.size)
         assertEquals(ids.size, ids.toSet().size)
     }
 
@@ -32,6 +33,17 @@ class ExerciseCatalogTest {
                 assertTrue("${exercise.id} y=${p.y}", p.y in 0f..1f)
             }
         }
+    }
+
+    @Test
+    fun deadHangIsRecordedInSeconds() {
+        assertEquals(MeasureType.SECONDS, ExerciseCatalog.find("dead_hang")!!.measure)
+        assertNull(ExerciseCatalog.find("pull_up"))
+    }
+
+    @Test
+    fun removedExercisesAreGone() {
+        listOf("wall_sit", "crunch", "jumping_jack").forEach { assertNull(it, ExerciseCatalog.find(it)) }
     }
 
     @Test
