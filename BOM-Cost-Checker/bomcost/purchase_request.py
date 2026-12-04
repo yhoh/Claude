@@ -29,6 +29,14 @@ from bomcost.daily_report import (
 
 ISSUE_FOREIGN_PRICE = "외화 단가"
 
+# 단가 글자에 들어 있는 표시 → 통화 코드 (앞에 있는 것부터 검사)
+CURRENCY_MARKS = [
+    ("USD", "USD"), ("US$", "USD"), ("$", "USD"),
+    ("EUR", "EUR"), ("€", "EUR"),
+    ("JPY", "JPY"), ("엔", "JPY"), ("¥", "JPY"),
+    ("CNY", "CNY"), ("RMB", "CNY"), ("위안", "CNY"),
+]
+
 # 헤더 이름(대소문자·공백 무시) → 필드 이름
 HEADERS = {
     "partcode": "part_number",
@@ -75,6 +83,7 @@ class RequestItem:
     project: str | None = None
     unit_price: float | None = None
     price_text: str | None = None  # 숫자가 아닌 단가 원문 (예: '4.5$')
+    currency: str | None = None  # 외화 단가의 통화 코드 (예: 'USD'), 원화면 None
     quantity: float | None = None
     total: float | None = None
     total_with_vat: float | None = None
@@ -177,24 +186,25 @@ def _column_map(header: tuple) -> dict[str, int]:
     return columns
 
 
-def parse_price(value) -> tuple[float | None, str | None, bool]:
-    """단가 셀 → (숫자, 숫자가 아닐 때 원문, 외화 여부)."""
+def parse_price(value) -> tuple[float | None, str | None, str | None]:
+    """단가 셀 → (숫자, 숫자가 아닐 때 원문, 외화면 통화 코드)."""
     if value is None or isinstance(value, bool):
-        return None, None, False
+        return None, None, None
     if isinstance(value, (int, float)):
-        return float(value), None, False
+        return float(value), None, None
     text = _text(value)
     if not text:
-        return None, None, False
-    foreign = any(mark in text.upper() for mark in ("$", "USD", "€", "EUR", "¥", "JPY", "RMB", "CNY"))
+        return None, None, None
+    upper = text.upper()
+    currency = next((code for mark, code in CURRENCY_MARKS if mark in upper), None)
     match = _NUMBER.search(text)
     number = float(match.group().replace(",", "")) if match else None
-    return number, text, foreign
+    return number, text, currency
 
 
 def _to_number(value) -> float | None:
-    number, _text_value, foreign = parse_price(value)
-    return None if foreign else number
+    number, _text_value, currency = parse_price(value)
+    return None if currency else number
 
 
 def _to_text(value) -> str | None:
@@ -222,7 +232,7 @@ def _read_items(rows: list[tuple], header_index: int, request_date: date) -> lis
         part_text = _to_text(part)
         if not part_text or part_text == "0":
             continue
-        unit_price, price_text, foreign = parse_price(get(row, "unit_price"))
+        unit_price, price_text, currency = parse_price(get(row, "unit_price"))
         quantity = _to_number(get(row, "quantity"))
         row_no = _to_number(row[0]) if row and part_col > 0 else None
         if row_no is None and price_text is None and unit_price is None and quantity is None:
@@ -238,20 +248,23 @@ def _read_items(rows: list[tuple], header_index: int, request_date: date) -> lis
             project=_to_text(get(row, "project")),
             unit_price=unit_price,
             price_text=price_text,
+            currency=currency,
             quantity=quantity,
             total=_to_number(get(row, "total")),
             total_with_vat=_to_number(get(row, "total_with_vat")),
             remark=_to_text(get(row, "remark")),
         )
-        item.issues = check_item(item, foreign)
+        item.issues = check_item(item)
         items.append(item)
     return items
 
 
-def check_item(item: RequestItem, foreign: bool = False) -> list[str]:
+def check_item(item: RequestItem) -> list[str]:
     """단가 계산에 쓰기 어려운 품목이면 그 이유를 돌려준다."""
     issues = []
+    foreign = item.currency is not None
     if foreign:
+        # 외화 단가는 DB에 넣을 때 그 날짜 환율로 원화로 바꾼다 (price_db.py). 못 바꾸면 이 표시가 남는다.
         issues.append(ISSUE_FOREIGN_PRICE)
     elif not item.unit_price:
         issues.append(ISSUE_NO_PRICE)

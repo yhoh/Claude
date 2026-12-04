@@ -11,6 +11,30 @@ from pathlib import Path
 import pytest
 from openpyxl import Workbook
 
+from bomcost.exchange import ExchangeRate, ExchangeRateError
+
+
+class FakeRates:
+    """테스트용 환율: 인터넷 없이 정해진 값을 돌려주고 몇 번 물었는지 센다."""
+
+    def __init__(self, rates=None, offline=False):
+        self.rates = rates or {"USD": 1000.0}
+        self.offline = offline
+        self.calls = []
+
+    def __call__(self, currency, day):
+        self.calls.append((currency, day))
+        if self.offline:
+            raise ExchangeRateError("인터넷 연결 없음")
+        if currency not in self.rates:
+            raise ExchangeRateError(f"{currency} 없음")
+        return ExchangeRate(currency, self.rates[currency], day, "테스트")
+
+
+@pytest.fixture
+def fake_rates():
+    return FakeRates()
+
 
 def make_daily_report(path: Path, date_text: str | None, rows: list[tuple], *, sheet="자재일보") -> Path:
     """rows: (부품번호, 수량, 단가, 입고처[, 합계]) 튜플 목록."""

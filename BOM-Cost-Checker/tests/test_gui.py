@@ -23,10 +23,10 @@ def root():
 
 
 @pytest.fixture
-def app(root, tmp_path):
+def app(root, tmp_path, fake_rates):
     from bomcost.gui import PriceDbApp
 
-    return PriceDbApp(root, settings_file=tmp_path / "settings.json")
+    return PriceDbApp(root, settings_file=tmp_path / "settings.json", rate_fetcher=fake_rates)
 
 
 def wait_update(app, timeout=10):
@@ -54,6 +54,7 @@ def test_update_both_folders(ready_app):
     assert app.last_summaries["물품구매품의서"].added_files == 3
     log = app.log.get("1.0", "end")
     assert "[자재일보] 새 파일 3개" in log and "[물품구매품의서] 새 파일 3개" in log
+    assert "외화 단가 원화로 바꿈 1개" in log
     status = app.status_var.get()
     assert "자재일보: 파일 3개, 6줄" in status and "물품구매품의서: 파일 3개, 4줄" in status
 
@@ -81,8 +82,10 @@ def test_lookup_only_in_one_side(ready_app):
     app.part_var.set("STM32F207VGT6")
     app.lookup()
     assert "입고 기록이 없습니다" in app.daily_table.summary_var.get()
-    assert app.request_table.column_values("price") == ["4.5$"]
-    assert "쓸 수 있는 단가 없음" in app.request_table.summary_var.get()
+    # 달러 단가는 품의 날짜 환율(테스트: 1,000원)로 원화로 바꿔 보여준다
+    assert app.request_table.column_values("price") == ["4,500"]
+    assert app.request_table.column_values("foreign") == ["4.5 USD × 1,000 (2013-05-21)"]
+    assert "쓸 수 있는 단가 없음" in app.request_table.summary_var.get()  # 수량이 없어서
 
     app.part_var.set("555")  # 일부만 맞는 검색은 양쪽 모두
     app.lookup()
@@ -107,20 +110,37 @@ def test_sort_each_side_separately(ready_app):
     # 오른쪽 정렬은 왼쪽과 따로
     app.request_table.sort_by("price")
     assert app.request_table.column_values("price") == ["3", "3.5"]
-    assert app.request_table.table.heading("price", "text") == "Unit Price ▲"
+    assert app.request_table.table.heading("price", "text") == "Unit Price(원) ▲"
     assert app.daily_table.table.heading("price", "text") == "단가(원) ▲"
 
     # 새로 조회해도 고른 정렬이 유지된다
     app.part_var.set("C")
     app.lookup()
-    assert app.request_table.table.heading("price", "text") == "Unit Price ▲"
+    assert app.request_table.table.heading("price", "text") == "Unit Price(원) ▲"
 
 
-def test_settings_are_remembered(root, report_folder, request_folder, tmp_path):
+def test_offline_rate_message(root, request_folder, tmp_path):
+    from bomcost.gui import PriceDbApp
+    from tests.conftest import FakeRates
+
+    app = PriceDbApp(root, settings_file=tmp_path / "s.json", rate_fetcher=FakeRates(offline=True))
+    app.request_folder_var.set(str(request_folder))
+    app.db_var.set(str(tmp_path / "prices.db"))
+    assert app.start_update()
+    wait_update(app)
+    log = app.log.get("1.0", "end")
+    assert "환율을 못 받아와 남은 1개" in log and "환율 오류" in log
+    app.part_var.set("STM32F207VGT6")
+    app.lookup()
+    assert app.request_table.column_values("price") == ["4.5$"]
+    assert app.request_table.column_values("foreign") == ["4.5 USD (환율 없음)"]
+
+
+def test_settings_are_remembered(root, report_folder, request_folder, tmp_path, fake_rates):
     from bomcost.gui import PriceDbApp
 
     settings = tmp_path / "settings.json"
-    app = PriceDbApp(root, settings_file=settings)
+    app = PriceDbApp(root, settings_file=settings, rate_fetcher=fake_rates)
     app.folder_var.set(str(report_folder))
     app.request_folder_var.set(str(request_folder))
     app.db_var.set(str(tmp_path / "prices.db"))

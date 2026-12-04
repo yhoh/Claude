@@ -22,13 +22,15 @@ from bomcost.daily_report import (
     normalize_part_number,
     read_daily_report,
 )
+from bomcost.exchange import ExchangeRate, ExchangeRateError, RateFetcher, fetch_rate
 from bomcost.purchase_request import (
+    ISSUE_FOREIGN_PRICE,
     PurchaseRequestError,
     RequestItem,
     read_purchase_request,
 )
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -98,7 +100,25 @@ CREATE TABLE IF NOT EXISTS request_items (
 );
 CREATE INDEX IF NOT EXISTS idx_request_items_part_key ON request_items(part_key);
 CREATE INDEX IF NOT EXISTS idx_request_items_date ON request_items(request_date);
+-- 받아온 환율 (같은 날짜를 다시 묻지 않도록 저장). rate_date는 실제 환율 날짜(주말·휴일이면 전 영업일).
+CREATE TABLE IF NOT EXISTS exchange_rates (
+    currency   TEXT NOT NULL,
+    day        TEXT NOT NULL,
+    rate       REAL NOT NULL,
+    rate_date  TEXT NOT NULL,
+    source     TEXT NOT NULL,
+    fetched_at TEXT NOT NULL,
+    PRIMARY KEY (currency, day)
+);
 """
+
+# 스키마 2 → 3: 물품구매품의서 외화 단가를 원화로 바꾼 정보
+REQUEST_ITEM_EXTRA_COLUMNS = {
+    "currency": "TEXT",        # 외화 통화 코드 (예: USD). 원화면 NULL
+    "foreign_price": "REAL",   # 외화 단가 원래 금액 (예: 4.5)
+    "exchange_rate": "REAL",   # 적용한 환율 (1 외화 = ? 원). 아직 못 받아왔으면 NULL
+    "rate_date": "TEXT",       # 적용한 환율의 날짜
+}
 
 ISSUE_SEPARATOR = "; "
 
@@ -147,6 +167,10 @@ class RequestRecord:
     source_path: str
     row_no: int | None
     issues: list[str]
+    currency: str | None = None
+    foreign_price: float | None = None
+    exchange_rate: float | None = None
+    rate_date: date | None = None
 
     @property
     def usable(self) -> bool:
@@ -162,6 +186,9 @@ class UpdateSummary:
     unchanged_files: int = 0
     added_records: int = 0
     failed: list[tuple[str, str]] = field(default_factory=list)  # (경로, 이유)
+    converted_prices: int = 0  # 이번에 원화로 바꾼 외화 단가 수
+    pending_prices: int = 0  # 환율을 못 받아와 아직 외화로 남은 단가 수
+    rate_error: str | None = None  # 환율을 못 받아온 이유
 
 
 @dataclass
@@ -180,12 +207,17 @@ ProgressCallback = Callable[[int, int, str], None]  # (현재 번호, 전체 개
 class PriceDb:
     """부품 단가 DB."""
 
-    def __init__(self, db_path: str | Path):
+    def __init__(self, db_path: str | Path, rate_fetcher: RateFetcher = fetch_rate):
         self.db_path = Path(db_path)
+        self.rate_fetcher = rate_fetcher
         self.conn = sqlite3.connect(self.db_path)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
         self.conn.executescript(SCHEMA)
+        existing = {row["name"] for row in self.conn.execute("PRAGMA table_info(request_items)")}
+        for name, sql_type in REQUEST_ITEM_EXTRA_COLUMNS.items():
+            if name not in existing:  # 예전 DB 파일이면 열을 추가한다
+                self.conn.execute(f"ALTER TABLE request_items ADD COLUMN {name} {sql_type}")
         self.conn.execute(
             "INSERT OR REPLACE INTO meta(key, value) VALUES ('schema_version', ?)",
             (str(SCHEMA_VERSION),),
@@ -229,8 +261,66 @@ class PriceDb:
             request = read_purchase_request(path)
             return request.request_date, request.items
 
-        return self._update(folder, "request_files", read, PurchaseRequestError,
-                            self._insert_request_items, progress)
+        summary = self._update(folder, "request_files", read, PurchaseRequestError,
+                               self._insert_request_items, progress)
+        self.convert_foreign_prices(summary)
+        return summary
+
+    # ---- 외화 단가 → 원화 ----
+
+    def convert_foreign_prices(self, summary: UpdateSummary | None = None) -> UpdateSummary:
+        """아직 원화로 바꾸지 못한 외화 단가를 품의 날짜의 환율로 바꾼다.
+
+        인터넷이 안 되면 그대로 두고 '외화 단가' 표시를 남긴다. 다음 DB 갱신 때 다시 시도한다.
+        """
+        summary = summary or UpdateSummary()
+        rows = self.conn.execute(
+            "SELECT id, request_date, currency, foreign_price, issues FROM request_items"
+            " WHERE currency IS NOT NULL AND exchange_rate IS NULL AND foreign_price IS NOT NULL"
+        ).fetchall()
+        network_failed = False
+        for row in rows:
+            day = date.fromisoformat(row["request_date"])
+            rate = self.cached_rate(row["currency"], day)
+            if rate is None and not network_failed:
+                try:
+                    rate = self.rate_fetcher(row["currency"], day)
+                except ExchangeRateError as exc:
+                    # 한 번 실패하면 이번 갱신에서는 더 묻지 않는다 (파일마다 기다리지 않게)
+                    network_failed, summary.rate_error = True, str(exc)
+                else:
+                    self._save_rate(day, rate)
+            if rate is None:
+                summary.pending_prices += 1
+                continue
+            issues = [i for i in row["issues"].split(ISSUE_SEPARATOR) if i and i != ISSUE_FOREIGN_PRICE]
+            with self.conn:
+                self.conn.execute(
+                    "UPDATE request_items SET unit_price = ?, exchange_rate = ?, rate_date = ?, issues = ?"
+                    " WHERE id = ?",
+                    (round(row["foreign_price"] * rate.rate, 2), rate.rate, rate.rate_date.isoformat(),
+                     ISSUE_SEPARATOR.join(issues), row["id"]),
+                )
+            summary.converted_prices += 1
+        return summary
+
+    def cached_rate(self, currency: str, day: date) -> ExchangeRate | None:
+        row = self.conn.execute(
+            "SELECT rate, rate_date, source FROM exchange_rates WHERE currency = ? AND day = ?",
+            (currency, day.isoformat()),
+        ).fetchone()
+        if row is None:
+            return None
+        return ExchangeRate(currency, row["rate"], date.fromisoformat(row["rate_date"]), row["source"])
+
+    def _save_rate(self, day: date, rate: ExchangeRate) -> None:
+        with self.conn:
+            self.conn.execute(
+                "INSERT OR REPLACE INTO exchange_rates(currency, day, rate, rate_date, source, fetched_at)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (rate.currency, day.isoformat(), rate.rate, rate.rate_date.isoformat(), rate.source,
+                 datetime.now().isoformat(timespec="seconds")),
+            )
 
     def _update(self, folder, file_table, read, error_type, insert, progress) -> UpdateSummary:
         folder = Path(folder)
@@ -287,14 +377,17 @@ class PriceDb:
         self.conn.executemany(
             "INSERT INTO request_items(file_id, request_date, row_no, part_number, part_key,"
             " manufacturer, marking, distributor, description, project, unit_price, price_text,"
-            " quantity, total, total_with_vat, remark, issues)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " quantity, total, total_with_vat, remark, issues, currency, foreign_price)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 (
                     file_id, i.request_date.isoformat(), i.row_no, i.part_number, i.part_key,
                     i.manufacturer, i.marking, i.distributor, i.description, i.project,
-                    i.unit_price, i.price_text, i.quantity, i.total, i.total_with_vat, i.remark,
+                    # 외화 단가는 원화로 바꾸기 전까지 unit_price를 비워 둔다
+                    None if i.currency else i.unit_price, i.price_text,
+                    i.quantity, i.total, i.total_with_vat, i.remark,
                     ISSUE_SEPARATOR.join(i.issues),
+                    i.currency, i.unit_price if i.currency else None,
                 )
                 for i in items
             ],
@@ -442,6 +535,10 @@ def _row_to_request(row: sqlite3.Row) -> RequestRecord:
         project=row["project"],
         unit_price=row["unit_price"],
         price_text=row["price_text"],
+        currency=row["currency"],
+        foreign_price=row["foreign_price"],
+        exchange_rate=row["exchange_rate"],
+        rate_date=date.fromisoformat(row["rate_date"]) if row["rate_date"] else None,
         quantity=row["quantity"],
         total=row["total"],
         total_with_vat=row["total_with_vat"],

@@ -21,6 +21,7 @@ from tkinter import filedialog, messagebox, ttk
 from typing import Any, Callable
 
 from bomcost import __version__
+from bomcost.exchange import RateFetcher, fetch_rate
 from bomcost.price_db import DbStats, PriceDb, Purchase, RequestRecord, UpdateSummary
 
 APP_TITLE = "BOM Cost Checker"
@@ -77,8 +78,8 @@ DAILY_COLUMNS = [
 REQUEST_COLUMNS = [
     Column("date", "품의일", 90, "center", lambda r: r.request_date.isoformat(), lambda r: r.request_date),
     Column("part", "PART Code", 170, "w", lambda r: r.part_number, lambda r: r.part_number),
-    Column("price", "Unit Price", 80, "e",
-           lambda r: r.price_text if r.price_text else format_price(r.unit_price),
+    Column("price", "Unit Price(원)", 95, "e",
+           lambda r: format_price(r.unit_price) or (r.price_text or ""),
            lambda r: r.unit_price or None),
     Column("qty", "Qty", 70, "e", lambda r: format_number(r.quantity), lambda r: r.quantity),
     Column("total", "Total", 100, "e", lambda r: format_number(r.total), lambda r: r.total or None),
@@ -87,8 +88,19 @@ REQUEST_COLUMNS = [
     Column("project", "Project", 110, "w", lambda r: _one_line(r.project), lambda r: r.project),
     Column("description", "Description", 180, "w", lambda r: _one_line(r.description), lambda r: r.description),
     Column("issues", "확인 필요", 100, "w", lambda r: _issues_text(r) or "", _issues_text),
+    Column("foreign", "외화 단가 (환율)", 190, "w", lambda r: foreign_text(r), lambda r: r.foreign_price),
     Column("source", "원본 파일", 220, "w", lambda r: r.source_path, lambda r: r.source_path),
 ]
+
+
+def foreign_text(record: RequestRecord) -> str:
+    """외화 단가 표시: '4.5 USD × 1,060.42 (2014-01-14)', 환율을 못 받아왔으면 '4.5 USD (환율 없음)'."""
+    if not record.currency:
+        return ""
+    amount = f"{format_number(record.foreign_price)} {record.currency}"
+    if record.exchange_rate is None:
+        return f"{amount} (환율 없음)"
+    return f"{amount} × {format_number(record.exchange_rate)} ({record.rate_date})"
 
 
 def _one_line(text: str | None) -> str:
@@ -205,8 +217,10 @@ class ResultTable:
 class PriceDbApp:
     """단가 DB 화면."""
 
-    def __init__(self, root: tk.Tk, settings_file: Path | None = None):
+    def __init__(self, root: tk.Tk, settings_file: Path | None = None,
+                 rate_fetcher: RateFetcher = fetch_rate):
         self.root = root
+        self.rate_fetcher = rate_fetcher
         self.settings_file = settings_file or settings_path()
         settings = load_settings(self.settings_file)
 
@@ -358,7 +372,7 @@ class PriceDbApp:
     def _update_worker(self, jobs: list[tuple[str, str]], db_path: str) -> None:
         # SQLite 연결은 만든 스레드에서만 써야 하므로 작업 스레드에서 따로 연다
         try:
-            with PriceDb(db_path) as db:
+            with PriceDb(db_path, rate_fetcher=self.rate_fetcher) as db:
                 for name, folder in jobs:
                     update = db.update_from_folder if name == "자재일보" else db.update_requests_from_folder
                     summary = update(folder, progress=lambda i, n, path, name=name:
@@ -400,6 +414,13 @@ class PriceDbApp:
                 f"[{name}] 새 파일 {summary.added_files}개, 바뀐 파일 {summary.updated_files}개, "
                 f"그대로 {summary.unchanged_files}개, 추가한 기록 {summary.added_records}줄"
                 + (f", 읽지 못한 파일 {len(summary.failed)}개" if summary.failed else ""))
+            if summary.converted_prices or summary.pending_prices:
+                lines.append(
+                    f"  외화 단가 원화로 바꿈 {summary.converted_prices}개"
+                    + (f", 환율을 못 받아와 남은 {summary.pending_prices}개 (다음 DB 갱신 때 다시 시도)"
+                       if summary.pending_prices else ""))
+            if summary.rate_error:
+                lines.append(f"  환율 오류: {summary.rate_error}")
         for name, summary in self.last_summaries.items():
             lines += [f"  {name} 읽지 못함 - {path}: {reason}" for path, reason in summary.failed]
         if error:

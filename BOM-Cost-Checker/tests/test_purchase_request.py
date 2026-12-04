@@ -78,6 +78,7 @@ def test_issues(tmp_path):
     items = {i.part_number: i for i in read_purchase_request(path).items}
     assert items["USD"].issues == [ISSUE_FOREIGN_PRICE, ISSUE_NO_QUANTITY]
     assert items["USD"].price_text == "4.5$" and items["USD"].unit_price == 4.5
+    assert items["USD"].currency == "USD" and items["OK"].currency is None
     assert items["NOPRICE"].issues == [ISSUE_NO_PRICE, ISSUE_NO_QUANTITY]
     assert items["MISMATCH"].issues == [ISSUE_TOTAL_MISMATCH]
     assert items["OK"].issues == []
@@ -98,7 +99,10 @@ def test_not_a_purchase_request(tmp_path):
 
 
 def test_parse_price():
-    assert parse_price(7500) == (7500.0, None, False)
-    assert parse_price("1,200") == (1200.0, "1,200", False)
-    assert parse_price("4.5$") == (4.5, "4.5$", True)
-    assert parse_price(None) == (None, None, False)
+    assert parse_price(7500) == (7500.0, None, None)
+    assert parse_price("1,200") == (1200.0, "1,200", None)
+    assert parse_price("4.5$") == (4.5, "4.5$", "USD")
+    assert parse_price("$ 12.30") == (12.3, "$ 12.30", "USD")
+    assert parse_price("EUR 3") == (3.0, "EUR 3", "EUR")
+    assert parse_price("100엔") == (100.0, "100엔", "JPY")
+    assert parse_price(None) == (None, None, None)
