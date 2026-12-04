@@ -220,16 +220,22 @@ class PriceDb:
 
     # ---- 조회 ----
 
-    def find_purchases(self, part_number: str) -> list[Purchase]:
+    def find_purchases(self, part_number: str, contains: bool = False) -> list[Purchase]:
         """부품번호의 입고 기록을 최근 날짜부터 모두 돌려준다.
 
         대소문자와 공백은 구분하지 않는다. `#`는 아무 글자 하나와 맞는다
         (예: BOM의 `CL05#104#K#####` → `CL05A104KA5NNNC`).
+        contains=True이면 부품번호 일부만 맞아도 찾는다.
         """
         key = normalize_part_number(part_number)
-        if "#" in key:
+        if not key:
+            return []
+        if "#" in key or contains:
             escaped = key.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            where, arg = "p.part_key LIKE ? ESCAPE '\\'", escaped.replace("#", "_")
+            pattern = escaped.replace("#", "_")
+            if contains:
+                pattern = f"%{pattern}%"
+            where, arg = "p.part_key LIKE ? ESCAPE '\\'", pattern
         else:
             where, arg = "p.part_key = ?", key
         rows = self.conn.execute(
