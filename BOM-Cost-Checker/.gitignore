@@ -1,0 +1,6 @@
+# 회사 자료(자재일보, BOM)와 단가 DB는 커밋하지 않는다
+*.xlsx
+*.xls
+*.db
+*.db-journal
+*.db-wal

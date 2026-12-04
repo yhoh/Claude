@@ -1,0 +1,12 @@
+[project]
+name = "bomcost"
+version = "0.1.0"
+description = "자재일보로 부품 단가 DB를 만들고 BOM 원가를 계산하는 윈도우 프로그램"
+requires-python = ">=3.11"
+dependencies = ["openpyxl>=3.1"]
+
+[project.scripts]
+bomcost = "bomcost.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
