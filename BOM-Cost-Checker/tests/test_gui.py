@@ -112,3 +112,53 @@ def test_format_number():
     assert format_number(30360.000000000004) == "30,360"
     assert format_number(296340) == "296,340"
     assert format_number(None) == ""
+
+
+def table_column(app, index):
+    return [app.table.item(item, "values")[index] for item in app.table.get_children()]
+
+
+def test_sort_by_column(app, report_folder, tmp_path):
+    app.folder_var.set(str(report_folder))
+    app.db_var.set(str(tmp_path / "prices.db"))
+    assert app.start_update()
+    wait_update(app)
+
+    app.part_var.set("CL10B104KB8NNNC")
+    app.lookup()
+    # 처음에는 최근 입고일부터
+    assert table_column(app, 0) == ["2025-01-09", "2023-01-04", "2021-01-04"]
+
+    app.sort_by("qty")  # 수량 오름차순 (숫자 크기로)
+    assert table_column(app, 2) == ["100", "4,000", "8,000"]
+    assert app.table.heading("qty", "text") == "수량 ▲"
+
+    app.sort_by("qty")  # 다시 누르면 내림차순
+    assert table_column(app, 2) == ["8,000", "4,000", "100"]
+    assert app.table.heading("qty", "text") == "수량 ▼"
+
+    app.sort_by("price")  # 단가가 없는 행은 맨 아래
+    assert table_column(app, 3) == ["2.8", "3.1", ""]
+    assert app.table.heading("qty", "text") == "수량"
+    app.sort_by("price")
+    assert table_column(app, 3) == ["3.1", "2.8", ""]
+
+    # 새로 조회해도 고른 정렬이 유지된다
+    app.part_var.set("C")
+    app.lookup()
+    prices = [v for v in table_column(app, 3) if v]
+    assert prices == sorted(prices, key=lambda v: float(v.replace(",", "")), reverse=True)
+
+
+def test_sort_purchases_text_ignores_case():
+    from datetime import date
+
+    from bomcost.gui import sort_purchases
+    from bomcost.price_db import Purchase
+
+    def make(vendor):
+        return Purchase(date(2024, 1, 1), "P", 1, 1, 1.1, vendor, None, None, None, None, "f", 1, [])
+
+    rows = [make("b사"), make(None), make("A사"), make("a2")]
+    assert [p.vendor for p in sort_purchases(rows, "vendor", False)] == ["a2", "A사", "b사", None]
+    assert [p.vendor for p in sort_purchases(rows, "vendor", True)] == ["b사", "A사", "a2", None]

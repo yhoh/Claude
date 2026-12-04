@@ -21,6 +21,8 @@ from bomcost.price_db import PriceDb, Purchase, UpdateSummary
 
 APP_TITLE = "BOM Cost Checker"
 ISSUE_TAG = "issue"
+SORT_ASC_MARK = " ▲"
+SORT_DESC_MARK = " ▼"
 
 # 조회 결과 표의 열: (id, 제목, 너비, 정렬)
 COLUMNS = [
@@ -35,6 +37,37 @@ COLUMNS = [
     ("issues", "확인 필요", 110, "w"),
     ("source", "원본 파일", 200, "w"),
 ]
+
+
+# 열별 정렬 기준. 숫자 열은 숫자 크기로, 글자 열은 대소문자 구분 없이 정렬한다.
+SORT_KEYS = {
+    "date": lambda p: p.report_date,
+    "part": lambda p: p.part_number.upper(),
+    "qty": lambda p: p.quantity,
+    "price": lambda p: p.unit_price or None,
+    "total": lambda p: p.total_with_vat or None,
+    "vendor": lambda p: p.vendor,
+    "purpose": lambda p: p.purpose,
+    "remark": lambda p: p.remark,
+    "issues": lambda p: ", ".join(p.issues) or None,
+    "source": lambda p: p.source_path,
+}
+
+
+def sort_purchases(rows: list[Purchase], column: str, descending: bool) -> list[Purchase]:
+    """열 기준으로 정렬한다. 값이 빈 행은 오름차순·내림차순 모두 맨 아래에 둔다."""
+    key = SORT_KEYS[column]
+    filled = [p for p in rows if key(p) is not None]
+    empty = [p for p in rows if key(p) is None]
+
+    def value(p: Purchase):
+        v = key(p)
+        return v.casefold() if isinstance(v, str) else v
+
+    # 값이 같으면 최근 입고일이 위로 오게 한다
+    filled.sort(key=lambda p: p.report_date, reverse=True)
+    filled.sort(key=value, reverse=descending)
+    return filled + empty
 
 
 def settings_path() -> Path:
@@ -92,6 +125,8 @@ class PriceDbApp:
         self.last_summary: UpdateSummary | None = None
         self.last_error: str | None = None
         self.result_rows: list[Purchase] = []
+        self.sort_column: str | None = None  # None이면 DB 순서 (최근 입고일부터)
+        self.sort_descending = False
 
         root.title(f"{APP_TITLE} {__version__} - 부품 단가 DB")
         root.geometry("1200x700")
@@ -138,7 +173,7 @@ class PriceDbApp:
         entry.pack(side="left", padx=6)
         entry.bind("<Return>", lambda _event: self.lookup())
         ttk.Button(bar, text="조회", command=self.lookup).pack(side="left")
-        ttk.Label(bar, text="  (# = 아무 글자 하나, 정확히 맞는 부품이 없으면 일부만 맞는 부품을 찾음)",
+        ttk.Label(bar, text="  (# = 아무 글자 하나, 정확히 맞는 부품이 없으면 일부만 맞는 부품을 찾음, 열 제목을 누르면 정렬)",
                   foreground="gray").pack(side="left")
 
         ttk.Label(lookup, textvariable=self.price_var, font=("", 11, "bold")).pack(anchor="w", padx=6)
@@ -147,7 +182,7 @@ class PriceDbApp:
         table_frame.pack(fill="both", expand=True, **pad)
         self.table = ttk.Treeview(table_frame, columns=[c[0] for c in COLUMNS], show="headings")
         for col_id, title, width, anchor in COLUMNS:
-            self.table.heading(col_id, text=title)
+            self.table.heading(col_id, text=title, command=lambda c=col_id: self.sort_by(c))
             self.table.column(col_id, width=width, anchor=anchor, stretch=col_id in ("remark", "source"))
         self.table.tag_configure(ISSUE_TAG, foreground="#b00020")
         yscroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.table.yview)
@@ -289,12 +324,7 @@ class PriceDbApp:
             latest = db.latest_price(part) if not partial else None
 
         self.result_rows = rows
-        for p in rows:
-            self.table.insert("", "end", values=(
-                p.report_date.isoformat(), p.part_number, format_number(p.quantity),
-                format_price(p.unit_price), format_number(p.total_with_vat), p.vendor or "",
-                p.purpose or "", p.remark or "", ", ".join(p.issues), p.source_path,
-            ), tags=(ISSUE_TAG,) if p.issues else ())
+        self._fill_table()
 
         if not rows:
             self.price_var.set(f"'{part}' 입고 기록이 없습니다.")
@@ -307,6 +337,33 @@ class PriceDbApp:
                 f"({latest.report_date}, {latest.vendor or '입고처 없음'})  ·  입고 기록 {len(rows)}건")
         else:
             self.price_var.set(f"입고 기록 {len(rows)}건, 쓸 수 있는 단가 없음 (모두 확인 필요)")
+
+    def sort_by(self, column: str) -> None:
+        """열 제목을 누르면 그 열로 정렬한다. 같은 열을 다시 누르면 순서가 뒤집힌다."""
+        if self.sort_column == column:
+            self.sort_descending = not self.sort_descending
+        else:
+            self.sort_column = column
+            self.sort_descending = False
+        self._fill_table()
+
+    def _fill_table(self) -> None:
+        rows = self.result_rows
+        if self.sort_column:
+            rows = sort_purchases(rows, self.sort_column, self.sort_descending)
+        self.table.delete(*self.table.get_children())
+        for p in rows:
+            self.table.insert("", "end", values=(
+                p.report_date.isoformat(), p.part_number, format_number(p.quantity),
+                format_price(p.unit_price), format_number(p.total_with_vat), p.vendor or "",
+                p.purpose or "", p.remark or "", ", ".join(p.issues), p.source_path,
+            ), tags=(ISSUE_TAG,) if p.issues else ())
+        # 정렬 중인 열 제목에 ▲(오름차순) / ▼(내림차순) 표시
+        for col_id, title, _width, _anchor in COLUMNS:
+            mark = ""
+            if col_id == self.sort_column:
+                mark = SORT_DESC_MARK if self.sort_descending else SORT_ASC_MARK
+            self.table.heading(col_id, text=title + mark)
 
     # ---- 공통 ----
 
