@@ -57,3 +57,71 @@ def report_folder(tmp_path) -> Path:
         ("TLC555CDR", 7120, 3.8764044943820224, "㈜셀파세미컴"),  # 끝수 이상
     ])
     return root
+
+
+def make_purchase_request(path: Path, date_value, items: list[tuple], *, with_marking=False,
+                          remark_header="비고", notes=("이하 공백",), sheet="Sheet1",
+                          extra_sheet_first=False) -> Path:
+    """실제 물품구매품의서와 같은 형식의 가짜 파일.
+
+    items: (부품번호, 제조사, 유통사, 설명, 프로젝트, 단가, 수량[, Total]) 튜플 목록.
+    date_value: 결재란 아래 날짜 셀 값 ('13년5월21일' 같은 글자 또는 datetime, None이면 비움).
+    """
+    wb = Workbook()
+    if extra_sheet_first:
+        # 비교견적 시트가 앞에 있어도 품의서 시트를 찾아야 한다
+        wb.active.title = "비교견적"
+        wb.active.append(["품명", "VENDOR", "CNS", "셀파"])
+        ws = wb.create_sheet(sheet)
+    else:
+        ws = wb.active
+        ws.title = sheet
+    ws["A1"] = "물품 구매 품의서"
+    ws["N3"] = "결재"
+    if date_value is not None:
+        ws["N8"] = date_value
+    ws["A9"] = "아래와 같이 물픔을 구매하고자 하니 재가 바랍니다."
+    header = ["", "PART Code", "Manufacturer"] + (["MARK"] if with_marking else []) + [
+        "Distributor", "Description", "Project", "Last Buy Status", None, None, "Current Stock",
+        "Unit Price", "Qty", "Total", "Total(/w Tax)", "Bank Information", None, remark_header]
+    for col, value in enumerate(header, start=1):
+        ws.cell(row=11, column=col, value=value)
+    last_buy = header.index("Last Buy Status") + 1
+    for offset, name in enumerate(["Date", "Price", "Qty"]):
+        ws.cell(row=12, column=last_buy + offset, value=name)
+    row = 13
+    for no, item in enumerate(items, start=1):
+        part, maker, dist, desc, project, price, qty, *rest = item
+        total = rest[0] if rest else (price * qty if isinstance(price, (int, float)) and qty else None)
+        values = [no, part, maker] + (["MK"] if with_marking else []) + [
+            dist, desc, project, "12년12월", 100, 50, None, price, qty, total,
+            total * 1.1 if total else None, None, None, "익월말"]
+        for col, value in enumerate(values, start=1):
+            ws.cell(row=row, column=col, value=value)
+        row += 1
+    ws.cell(row=row, column=header.index("Unit Price"), value="Total")
+    row += 2
+    ws.cell(row=row, column=1, value="비고")
+    for note in notes:
+        row += 1
+        ws.cell(row=row, column=2, value=note)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(path)
+    return path
+
+
+@pytest.fixture
+def request_folder(tmp_path) -> Path:
+    """물품구매품의서 폴더 (하위 폴더 없이 파일만 있다)."""
+    root = tmp_path / "물품구매품의서"
+    make_purchase_request(root / "물품구매품의서_130520_준비오지_100SET.xlsx", "13년5월21일", [
+        ("CL10B104KB8NNNC", "SAMSUNG", "엘텍", "1608 100nF", "준비오지", 3, 4000),
+        ("STM32F207VGT6", "STM", "그린칩스", "F2 IC", "STM_F2", "4.5$", None),
+    ])
+    make_purchase_request(root / "물품구매품의서-20180509동국일렉콘스.xlsx", "18년5월8일", [
+        ("TLC555CDR", "TI", "에드윈세미", "TIMER", "RSD100-MAIN\nSG100-SUB", 270, 900),
+    ], with_marking=True)
+    make_purchase_request(root / "물품구매품의서-20261116COSMOS.xlsx", "26년11월16일", [
+        ("CL10B104KB8NNNC", "SAMSUNG", "셀파세미컴", "1608 100nF", "Cosmos", 3.5, 8000),
+    ], extra_sheet_first=True)
+    return root

@@ -123,3 +123,33 @@ def test_contains_search(db, report_folder):
     assert {p.part_number for p in db.find_purchases("555", contains=True)} == {"TLC555CDR"}
     assert db.find_purchases("555") == []
     assert db.find_purchases("   ") == []
+
+
+def test_purchase_requests(db, report_folder, request_folder):
+    db.update_from_folder(report_folder)
+    summary = db.update_requests_from_folder(request_folder)
+    assert (summary.added_files, summary.added_records, summary.failed) == (3, 4, [])
+
+    records = db.find_requests("cl10b104kb8nnnc")
+    assert [(r.request_date, r.distributor, r.unit_price) for r in records] == [
+        (date(2026, 11, 16), "셀파세미컴", 3.5), (date(2013, 5, 21), "엘텍", 3)]
+    assert records[0].project == "Cosmos" and records[0].manufacturer == "SAMSUNG"
+    assert db.latest_request_price("CL10B104KB8NNNC").unit_price == 3.5
+    # 외화 단가는 최근 단가로 쓰지 않는다
+    assert db.find_requests("STM32F207VGT6")[0].price_text == "4.5$"
+    assert db.latest_request_price("STM32F207VGT6") is None
+    assert {r.part_number for r in db.find_requests("555", contains=True)} == {"TLC555CDR"}
+
+    # 두 자료는 서로 섞이지 않는다
+    assert db.stats().record_count == 6
+    stats = db.request_stats()
+    assert (stats.file_count, stats.record_count, stats.part_count) == (3, 4, 3)
+    assert (stats.first_date, stats.last_date) == (date(2013, 5, 21), date(2026, 11, 16))
+
+    again = db.update_requests_from_folder(request_folder)
+    assert (again.unchanged_files, again.added_records) == (3, 0)
+
+
+def test_daily_report_in_request_folder_is_reported(db, report_folder, tmp_path):
+    summary = db.update_requests_from_folder(report_folder)
+    assert len(summary.failed) == 3 and "PART Code" in summary.failed[0][1]
