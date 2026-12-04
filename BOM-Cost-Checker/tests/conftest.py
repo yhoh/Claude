@@ -30,6 +30,22 @@ class FakeRates:
             raise ExchangeRateError(f"{currency} 없음")
         return ExchangeRate(currency, self.rates[currency], day, "테스트")
 
+    def series(self, currency, start, end):
+        """기간 환율: 평일만 돌려준다. 환율 = 기본값 + (그 달의 일)/100 으로 날짜마다 다르게."""
+        from datetime import timedelta
+
+        self.calls.append((currency, start, end))
+        if self.offline:
+            raise ExchangeRateError("인터넷 연결 없음")
+        if currency not in self.rates:
+            return []
+        rows, day = [], start
+        while day <= end:
+            if day.weekday() < 5:
+                rows.append((day, self.rates[currency] + day.day / 100))
+            day += timedelta(days=1)
+        return rows
+
 
 @pytest.fixture
 def fake_rates():

@@ -21,8 +21,8 @@ from tkinter import filedialog, messagebox, ttk
 from typing import Any, Callable
 
 from bomcost import __version__
-from bomcost.exchange import RateFetcher, fetch_rate
-from bomcost.price_db import DbStats, PriceDb, Purchase, RequestRecord, UpdateSummary
+from bomcost.exchange import RateFetcher, SeriesFetcher, fetch_rate, fetch_series
+from bomcost.price_db import DbStats, PriceDb, Purchase, RateSyncSummary, RequestRecord, UpdateSummary
 
 APP_TITLE = "BOM Cost Checker"
 ISSUE_TAG = "issue"
@@ -218,9 +218,11 @@ class PriceDbApp:
     """단가 DB 화면."""
 
     def __init__(self, root: tk.Tk, settings_file: Path | None = None,
-                 rate_fetcher: RateFetcher = fetch_rate):
+                 rate_fetcher: RateFetcher = fetch_rate, series_fetcher: SeriesFetcher = fetch_series):
         self.root = root
         self.rate_fetcher = rate_fetcher
+        self.series_fetcher = series_fetcher
+        self.last_rate_sync: RateSyncSummary | None = None
         self.settings_file = settings_file or settings_path()
         settings = load_settings(self.settings_file)
 
@@ -361,7 +363,7 @@ class PriceDbApp:
             return False
         self._save_settings()
         self.busy = True
-        self.last_summaries, self.last_error = {}, None
+        self.last_summaries, self.last_error, self.last_rate_sync = {}, None, None
         self.update_button.configure(state="disabled")
         self.progress.configure(value=0, maximum=1)
         self._set_log("DB 갱신을 시작합니다…")
@@ -372,7 +374,12 @@ class PriceDbApp:
     def _update_worker(self, jobs: list[tuple[str, str]], db_path: str) -> None:
         # SQLite 연결은 만든 스레드에서만 써야 하므로 작업 스레드에서 따로 연다
         try:
-            with PriceDb(db_path, rate_fetcher=self.rate_fetcher) as db:
+            with PriceDb(db_path, rate_fetcher=self.rate_fetcher, series_fetcher=self.series_fetcher) as db:
+                # 1) 어제까지의 환율을 미리 받아 둔다 (이미 받은 날짜는 건너뜀)
+                rate_sync = db.sync_rates(progress=lambda i, n, text:
+                                          self.events.put(("progress", "환율", i, n, text)))
+                self.events.put(("rates", rate_sync))
+                # 2) 자재일보, 물품구매품의서 (외화 단가는 저장된 환율로 원화로 바꿈)
                 for name, folder in jobs:
                     update = db.update_from_folder if name == "자재일보" else db.update_requests_from_folder
                     summary = update(folder, progress=lambda i, n, path, name=name:
@@ -391,6 +398,8 @@ class PriceDbApp:
                     _, name, index, total, path = event
                     self.progress.configure(value=index, maximum=total)
                     self.progress_var.set(f"{name} {index}/{total}  {path}")
+                elif event[0] == "rates":
+                    self.last_rate_sync = event[1]
                 elif event[0] == "summary":
                     self.last_summaries[event[1]] = event[2]
                 elif event[0] == "done":
@@ -409,6 +418,12 @@ class PriceDbApp:
         self.update_button.configure(state="normal")
         self.last_error = error
         lines = []
+        if self.last_rate_sync:
+            sync = self.last_rate_sync
+            if sync.error:
+                lines.append(f"[환율] 받아오지 못함 (저장된 환율만 사용): {sync.error}")
+            else:
+                lines.append(f"[환율] {sync.synced_until}까지 저장됨, 새로 받은 환율 {sync.added_days:,}개")
         for name, summary in self.last_summaries.items():
             lines.append(
                 f"[{name}] 새 파일 {summary.added_files}개, 바뀐 파일 {summary.updated_files}개, "
@@ -477,7 +492,10 @@ class PriceDbApp:
             return
         with PriceDb(db_path) as db:
             daily, request = db.stats(), db.request_stats()
-        self.status_var.set(f"자재일보: {stats_text(daily)}    |    물품구매품의서: {stats_text(request)}")
+            rate_count, _first, rate_last = db.rate_stats()
+        rates = f"환율 {rate_last}까지" if rate_count else "환율 없음"
+        self.status_var.set(f"자재일보: {stats_text(daily)}    |    물품구매품의서: {stats_text(request)}"
+                            f"    |    {rates}")
 
     def _set_log(self, text: str) -> None:
         self.log.configure(state="normal")

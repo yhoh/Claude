@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Callable, Iterator
 
@@ -22,7 +22,15 @@ from bomcost.daily_report import (
     normalize_part_number,
     read_daily_report,
 )
-from bomcost.exchange import ExchangeRate, ExchangeRateError, RateFetcher, fetch_rate
+from bomcost.exchange import (
+    SOURCE as RATE_SOURCE,
+    ExchangeRate,
+    ExchangeRateError,
+    RateFetcher,
+    SeriesFetcher,
+    fetch_rate,
+    fetch_series,
+)
 from bomcost.purchase_request import (
     ISSUE_FOREIGN_PRICE,
     PurchaseRequestError,
@@ -100,17 +108,22 @@ CREATE TABLE IF NOT EXISTS request_items (
 );
 CREATE INDEX IF NOT EXISTS idx_request_items_part_key ON request_items(part_key);
 CREATE INDEX IF NOT EXISTS idx_request_items_date ON request_items(request_date);
--- 받아온 환율 (같은 날짜를 다시 묻지 않도록 저장). rate_date는 실제 환율 날짜(주말·휴일이면 전 영업일).
-CREATE TABLE IF NOT EXISTS exchange_rates (
+-- 영업일별 환율 (1 외화 = rate 원). DB 갱신 때 2013년부터 어제까지 미리 받아 둔다.
+CREATE TABLE IF NOT EXISTS rate_history (
     currency   TEXT NOT NULL,
-    day        TEXT NOT NULL,
-    rate       REAL NOT NULL,
     rate_date  TEXT NOT NULL,
+    rate       REAL NOT NULL,
     source     TEXT NOT NULL,
     fetched_at TEXT NOT NULL,
-    PRIMARY KEY (currency, day)
+    PRIMARY KEY (currency, rate_date)
 );
 """
+
+# 미리 저장할 환율의 통화와 시작 날짜 (물품구매품의서가 2013년부터 있다)
+RATE_CURRENCIES = ("USD", "EUR", "JPY", "CNY")
+RATE_START = date(2013, 1, 1)
+# 휴일이 길어도 이 기간 안의 직전 영업일 환율을 쓴다
+RATE_LOOKBACK_DAYS = 14
 
 # 스키마 2 → 3: 물품구매품의서 외화 단가를 원화로 바꾼 정보
 REQUEST_ITEM_EXTRA_COLUMNS = {
@@ -192,6 +205,15 @@ class UpdateSummary:
 
 
 @dataclass
+class RateSyncSummary:
+    """환율 미리 저장 결과."""
+
+    added_days: int = 0  # 새로 저장한 (통화, 날짜) 수
+    synced_until: date | None = None  # 이 날짜까지 받아 둠
+    error: str | None = None  # 받아오지 못한 이유
+
+
+@dataclass
 class DbStats:
     file_count: int
     record_count: int
@@ -207,9 +229,11 @@ ProgressCallback = Callable[[int, int, str], None]  # (현재 번호, 전체 개
 class PriceDb:
     """부품 단가 DB."""
 
-    def __init__(self, db_path: str | Path, rate_fetcher: RateFetcher = fetch_rate):
+    def __init__(self, db_path: str | Path, rate_fetcher: RateFetcher = fetch_rate,
+                 series_fetcher: SeriesFetcher = fetch_series):
         self.db_path = Path(db_path)
         self.rate_fetcher = rate_fetcher
+        self.series_fetcher = series_fetcher
         self.conn = sqlite3.connect(self.db_path)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
@@ -281,7 +305,7 @@ class PriceDb:
         network_failed = False
         for row in rows:
             day = date.fromisoformat(row["request_date"])
-            rate = self.cached_rate(row["currency"], day)
+            rate = self.rate_for(row["currency"], day)
             if rate is None and not network_failed:
                 try:
                     rate = self.rate_fetcher(row["currency"], day)
@@ -289,7 +313,7 @@ class PriceDb:
                     # 한 번 실패하면 이번 갱신에서는 더 묻지 않는다 (파일마다 기다리지 않게)
                     network_failed, summary.rate_error = True, str(exc)
                 else:
-                    self._save_rate(day, rate)
+                    self._save_rates(rate.currency, [(rate.rate_date, rate.rate)])
             if rate is None:
                 summary.pending_prices += 1
                 continue
@@ -304,23 +328,96 @@ class PriceDb:
             summary.converted_prices += 1
         return summary
 
-    def cached_rate(self, currency: str, day: date) -> ExchangeRate | None:
+    # ---- 환율 미리 저장 ----
+
+    def sync_rates(self, end: date | None = None, currencies=RATE_CURRENCIES, start: date = RATE_START,
+                   progress: ProgressCallback | None = None) -> RateSyncSummary:
+        """start ~ end(기본: 어제)의 영업일별 환율을 통화마다 받아 DB에 저장한다.
+
+        이미 받아 둔 기간은 다시 받지 않고, 빠진 앞·뒤 기간만 1년 단위로 받는다.
+        인터넷이 안 되면 거기서 멈추고 이유를 돌려준다 (저장된 환율은 그대로 쓸 수 있다).
+        """
+        end = end or date.today() - timedelta(days=1)
+        summary = RateSyncSummary()
+        jobs = []  # (통화, 시작, 끝)
+        for currency in currencies:
+            first, synced = self._rate_range(currency)
+            if first is None or synced is None:
+                ranges = [(start, end)]
+            else:
+                ranges = []
+                if first > start + timedelta(days=RATE_LOOKBACK_DAYS):
+                    ranges.append((start, first - timedelta(days=1)))
+                if synced < end:
+                    ranges.append((synced + timedelta(days=1), end))
+            for range_start, range_end in ranges:
+                jobs += [(currency, s, e) for s, e in _split_by_year(range_start, range_end)]
+
+        for index, (currency, range_start, range_end) in enumerate(jobs, start=1):
+            if progress:
+                progress(index, len(jobs), f"{currency} {range_start} ~ {range_end}")
+            if not _has_weekday(range_start, range_end):
+                # 주말만 남았으면 받을 환율이 없다
+                self._set_meta(f"rates_synced_until:{currency}", end.isoformat())
+                continue
+            try:
+                rows = self.series_fetcher(currency, range_start, range_end)
+            except ExchangeRateError as exc:
+                summary.error = str(exc)
+                break
+            summary.added_days += self._save_rates(currency, rows)
+            if range_end >= end:
+                self._set_meta(f"rates_synced_until:{currency}", end.isoformat())
+        synced = [self._rate_range(c)[1] for c in currencies]
+        summary.synced_until = min(synced) if all(synced) else None
+        return summary
+
+    def rate_for(self, currency: str, day: date) -> ExchangeRate | None:
+        """저장된 환율 중 day 또는 그 직전 영업일(14일 이내)의 환율."""
         row = self.conn.execute(
-            "SELECT rate, rate_date, source FROM exchange_rates WHERE currency = ? AND day = ?",
-            (currency, day.isoformat()),
+            "SELECT rate, rate_date, source FROM rate_history"
+            " WHERE currency = ? AND rate_date <= ? AND rate_date >= ?"
+            " ORDER BY rate_date DESC LIMIT 1",
+            (currency, day.isoformat(), (day - timedelta(days=RATE_LOOKBACK_DAYS)).isoformat()),
         ).fetchone()
         if row is None:
             return None
         return ExchangeRate(currency, row["rate"], date.fromisoformat(row["rate_date"]), row["source"])
 
-    def _save_rate(self, day: date, rate: ExchangeRate) -> None:
+    def rate_stats(self) -> tuple[int, date | None, date | None]:
+        """(저장된 환율 수, 첫 날짜, 마지막 날짜)"""
+        row = self.conn.execute(
+            "SELECT COUNT(*) AS n, MIN(rate_date) AS first, MAX(rate_date) AS last FROM rate_history"
+        ).fetchone()
+        return (row["n"],
+                date.fromisoformat(row["first"]) if row["first"] else None,
+                date.fromisoformat(row["last"]) if row["last"] else None)
+
+    def _rate_range(self, currency: str) -> tuple[date | None, date | None]:
+        """(저장된 첫 환율 날짜, 받아 둔 마지막 날짜)"""
+        row = self.conn.execute(
+            "SELECT MIN(rate_date) AS first FROM rate_history WHERE currency = ?", (currency,)
+        ).fetchone()
+        synced = self.conn.execute(
+            "SELECT value FROM meta WHERE key = ?", (f"rates_synced_until:{currency}",)
+        ).fetchone()
+        return (date.fromisoformat(row["first"]) if row["first"] else None,
+                date.fromisoformat(synced["value"]) if synced else None)
+
+    def _save_rates(self, currency: str, rows: list[tuple[date, float]]) -> int:
+        now = datetime.now().isoformat(timespec="seconds")
         with self.conn:
-            self.conn.execute(
-                "INSERT OR REPLACE INTO exchange_rates(currency, day, rate, rate_date, source, fetched_at)"
-                " VALUES (?, ?, ?, ?, ?, ?)",
-                (rate.currency, day.isoformat(), rate.rate, rate.rate_date.isoformat(), rate.source,
-                 datetime.now().isoformat(timespec="seconds")),
+            before = self.conn.total_changes
+            self.conn.executemany(
+                "INSERT OR IGNORE INTO rate_history(currency, rate_date, rate, source, fetched_at)"
+                " VALUES (?, ?, ?, ?, ?)",
+                [(currency, day.isoformat(), rate, RATE_SOURCE, now) for day, rate in rows],
             )
+            return self.conn.total_changes - before
+
+    def _set_meta(self, key: str, value: str) -> None:
+        with self.conn:
+            self.conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)", (key, value))
 
     def _update(self, folder, file_table, read, error_type, insert, progress) -> UpdateSummary:
         folder = Path(folder)
@@ -504,6 +601,20 @@ def find_report_files(folder: Path) -> Iterator[Path]:
             and not path.name.startswith("~$")
         ):
             yield path
+
+
+def _has_weekday(start: date, end: date) -> bool:
+    return any((start + timedelta(days=i)).weekday() < 5 for i in range(min((end - start).days + 1, 7)))
+
+
+def _split_by_year(start: date, end: date) -> list[tuple[date, date]]:
+    """긴 기간을 1년 단위로 나눈다 (한 번에 받는 양을 줄이려고)."""
+    ranges = []
+    while start <= end:
+        year_end = min(date(start.year, 12, 31), end)
+        ranges.append((start, year_end))
+        start = year_end + timedelta(days=1)
+    return ranges
 
 
 def part_condition(part_number: str, contains: bool = False) -> tuple[str, str] | None:

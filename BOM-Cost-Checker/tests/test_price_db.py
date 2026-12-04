@@ -227,3 +227,80 @@ def test_old_db_file_gets_new_columns(tmp_path):
     with PriceDb(path, rate_fetcher=FakeRates()) as db:
         columns = {row["name"] for row in db.conn.execute("PRAGMA table_info(request_items)")}
         assert {"currency", "foreign_price", "exchange_rate", "rate_date"} <= columns
+
+
+def test_sync_rates_until_yesterday_and_only_missing_days(tmp_path):
+    from bomcost.price_db import RATE_CURRENCIES
+
+    rates = FakeRates({"USD": 1000.0, "EUR": 1400.0, "JPY": 9.0, "CNY": 180.0})
+    with PriceDb(tmp_path / "p.db", series_fetcher=rates.series, rate_fetcher=rates) as db:
+        summary = db.sync_rates(end=date(2014, 6, 30), start=date(2013, 1, 1))
+        assert summary.error is None and summary.synced_until == date(2014, 6, 30)
+        # 통화 4개 × (2013년, 2014년 상반기) = 8번, 1년 단위로 나눠 받는다
+        assert len(rates.calls) == 2 * len(RATE_CURRENCIES)
+        assert ("USD", date(2013, 1, 1), date(2013, 12, 31)) in rates.calls
+        count, first, last = db.rate_stats()
+        assert (first, last) == (date(2013, 1, 1), date(2014, 6, 30))
+        assert summary.added_days == count
+
+        # 다시 하면 새로 받는 것 없음
+        rates.calls.clear()
+        again = db.sync_rates(end=date(2014, 6, 30), start=date(2013, 1, 1))
+        assert (again.added_days, rates.calls) == (0, [])
+
+        # 다음 날에는 빠진 날짜만 받는다
+        later = db.sync_rates(end=date(2014, 7, 2), start=date(2013, 1, 1))
+        assert rates.calls[0] == ("USD", date(2014, 7, 1), date(2014, 7, 2))
+        assert later.added_days == 2 * len(RATE_CURRENCIES)
+
+
+def test_rate_for_uses_previous_business_day(tmp_path):
+    rates = FakeRates({"USD": 1000.0})
+    with PriceDb(tmp_path / "p.db", series_fetcher=rates.series, rate_fetcher=rates) as db:
+        db.sync_rates(end=date(2014, 1, 31), start=date(2014, 1, 1), currencies=("USD",))
+        # 2014-01-11은 토요일 → 금요일(10일) 환율
+        rate = db.rate_for("USD", date(2014, 1, 11))
+        assert (rate.rate_date, rate.rate) == (date(2014, 1, 10), 1000.10)
+        assert db.rate_for("USD", date(2015, 1, 1)) is None  # 14일 넘게 떨어지면 없음
+
+
+def test_conversion_uses_stored_rates_without_internet(tmp_path):
+    online = FakeRates({"USD": 1000.0})
+    with PriceDb(tmp_path / "p.db", series_fetcher=online.series, rate_fetcher=online) as db:
+        db.sync_rates(end=date(2014, 2, 28), start=date(2014, 1, 1), currencies=("USD",))
+
+    offline = FakeRates(offline=True)
+    with PriceDb(tmp_path / "p.db", series_fetcher=offline.series, rate_fetcher=offline) as db:
+        summary = db.update_requests_from_folder(make_usd_folder(tmp_path))
+        assert (summary.converted_prices, summary.pending_prices) == (3, 0)
+        assert offline.calls == []  # 저장된 환율만 썼다
+        record = db.find_requests("LM317")[0]
+        assert (record.exchange_rate, record.rate_date) == (1000.14, date(2014, 1, 14))
+        assert record.unit_price == 500.07
+
+
+def test_sync_rates_offline(tmp_path):
+    offline = FakeRates(offline=True)
+    with PriceDb(tmp_path / "p.db", series_fetcher=offline.series, rate_fetcher=offline) as db:
+        summary = db.sync_rates(end=date(2014, 1, 31), start=date(2013, 1, 1))
+        assert "인터넷" in summary.error and summary.synced_until is None
+        assert len(offline.calls) == 1  # 첫 실패에서 멈춘다
+
+
+def test_split_by_year():
+    from bomcost.price_db import _split_by_year
+
+    assert _split_by_year(date(2013, 6, 1), date(2015, 2, 1)) == [
+        (date(2013, 6, 1), date(2013, 12, 31)),
+        (date(2014, 1, 1), date(2014, 12, 31)),
+        (date(2015, 1, 1), date(2015, 2, 1)),
+    ]
+
+
+def test_sync_rates_weekend_only_range_is_skipped(tmp_path):
+    rates = FakeRates({"USD": 1000.0})
+    with PriceDb(tmp_path / "p.db", series_fetcher=rates.series, rate_fetcher=rates) as db:
+        db.sync_rates(end=date(2014, 1, 10), start=date(2014, 1, 1), currencies=("USD",))  # 금요일까지
+        rates.calls.clear()
+        summary = db.sync_rates(end=date(2014, 1, 12), start=date(2014, 1, 1), currencies=("USD",))  # 일요일
+        assert rates.calls == [] and summary.synced_until == date(2014, 1, 12)
