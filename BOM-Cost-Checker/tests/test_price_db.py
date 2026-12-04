@@ -116,3 +116,10 @@ def test_cli(tmp_path, report_folder):
 
     code, text = run("stats", "--db", db_path)
     assert code == 0 and "부품 3종" in text
+
+
+def test_contains_search(db, report_folder):
+    db.update_from_folder(report_folder)
+    assert {p.part_number for p in db.find_purchases("555", contains=True)} == {"TLC555CDR"}
+    assert db.find_purchases("555") == []
+    assert db.find_purchases("   ") == []

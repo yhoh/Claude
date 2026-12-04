@@ -2,3 +2,5 @@
 openpyxl>=3.1
 # 테스트용
 pytest>=8.0
+# 윈도우 실행 파일(exe) 빌드용 (build_exe.bat)
+pyinstaller>=6.0; sys_platform == "win32"
