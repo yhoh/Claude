@@ -20,7 +20,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -102,15 +114,7 @@ fun HomeScreen(vm: SleepViewModel, onStart: () -> Unit, onOpenSession: (Long) ->
         }
         item {
             Text("잠들기 전 대기 시간", fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Settings.DELAY_CHOICES.forEach { m ->
-                    FilterChip(
-                        selected = delay == m,
-                        onClick = { vm.setDelay(m) },
-                        label = { Text(if (m == 0) "없음" else "${m}분") },
-                    )
-                }
-            }
+            DelayStepper(delay, onChange = { vm.setDelay(it) })
             Text("감지 민감도", fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Settings.THRESHOLD_CHOICES.forEach { (db, label) ->
@@ -160,5 +164,50 @@ private fun SessionRow(session: SleepSession, onClick: () -> Unit) {
             }
             Text("이벤트 ${session.eventCount}")
         }
+    }
+}
+
+/** 대기 시간을 1분·5분 단위로 조절한다. 가운데 숫자를 누르면 직접 입력 */
+@Composable
+private fun DelayStepper(minutes: Int, onChange: (Int) -> Unit) {
+    var editing by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedButton(onClick = { onChange(minutes - 5) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("-5") }
+        OutlinedButton(onClick = { onChange(minutes - 1) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("-1") }
+        Text(
+            if (minutes == 0) "없음" else "${minutes}분",
+            modifier = Modifier
+                .widthIn(min = 64.dp)
+                .clickable { editing = true }
+                .padding(horizontal = 8.dp),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        OutlinedButton(onClick = { onChange(minutes + 1) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("+1") }
+        OutlinedButton(onClick = { onChange(minutes + 5) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("+5") }
+    }
+    if (editing) {
+        var text by remember { mutableStateOf(minutes.toString()) }
+        AlertDialog(
+            onDismissRequest = { editing = false },
+            title = { Text("잠들기 전 대기 시간 (분)") },
+            text = {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { v -> text = v.filter { it.isDigit() }.take(3) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    supportingText = { Text("0 ~ ${Settings.MAX_DELAY_MINUTES}분") },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    text.toIntOrNull()?.let(onChange)
+                    editing = false
+                }) { Text("확인") }
+            },
+            dismissButton = { TextButton(onClick = { editing = false }) { Text("취소") } },
+        )
     }
 }

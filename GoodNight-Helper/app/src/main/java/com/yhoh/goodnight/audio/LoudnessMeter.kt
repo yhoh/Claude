@@ -14,6 +14,12 @@ object LoudnessMeter {
     const val OFFSET_DB = 90.0
     const val MIN_DB = 0.0
 
+    /**
+     * 실제 마이크에는 항상 약간의 잡음이 있어서 0이 나오지 않는다.
+     * 0이면 다른 앱이 마이크를 쓰는 동안 안드로이드가 빈 소리를 준 것(마이크 막힘)으로 본다.
+     */
+    fun isSilenced(db: Double): Boolean = db <= MIN_DB
+
     fun rmsDb(samples: ShortArray, count: Int = samples.size): Double {
         if (count <= 0) return MIN_DB
         var sum = 0.0

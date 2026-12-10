@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yhoh.goodnight.data.NightSummary
 import com.yhoh.goodnight.data.SoundEvent
+import com.yhoh.goodnight.ui.theme.Blocked
 import com.yhoh.goodnight.ui.theme.Quiet
 import com.yhoh.goodnight.ui.theme.SnoreLoud
 import java.io.File
@@ -49,13 +51,18 @@ fun SessionScreen(vm: SleepViewModel, sessionId: Long, onBack: () -> Unit, onDel
     val session by remember(sessionId) { vm.session(sessionId) }.collectAsState(initial = null)
     val events by remember(sessionId) { vm.events(sessionId) }.collectAsState(initial = emptyList())
     var bins by remember { mutableStateOf<List<NightSummary.MinuteBin>>(emptyList()) }
+    var blockedSeconds by remember { mutableStateOf(0L) }
     var playingId by remember { mutableStateOf<Long?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     val player = remember { mutableStateOf<MediaPlayer?>(null) }
 
     val s = session
     LaunchedEffect(s?.endTime, events.size) {
-        if (s != null) bins = vm.minuteBins(s, events)
+        if (s != null) {
+            val (b, blocked) = vm.chartData(s, events)
+            bins = b
+            blockedSeconds = blocked
+        }
     }
     DisposableEffect(Unit) {
         onDispose { player.value?.release() }
@@ -103,6 +110,26 @@ fun SessionScreen(vm: SleepViewModel, sessionId: Long, onBack: () -> Unit, onDel
                 }
             }
         }
+        if (blockedSeconds >= 60) {
+            item {
+                Card(
+                    Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = Blocked.copy(alpha = 0.25f)),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(
+                            "마이크가 ${NightSummary.formatDuration(blockedSeconds * 1000)} 동안 막혀 있었어요",
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            "그동안은 소리가 전혀 들어오지 않았어요. 다른 앱이 마이크를 쓰면 안드로이드가 이 앱에 " +
+                                "빈 소리를 줘요. 갤럭시 워치를 차고 잔다면 삼성 헬스의 \"코골이 감지\"를 꺼 주세요.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+        }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
@@ -115,7 +142,7 @@ fun SessionScreen(vm: SleepViewModel, sessionId: Long, onBack: () -> Unit, onDel
                         Text(hourFormat.format(Instant.ofEpochMilli(end)), style = MaterialTheme.typography.labelSmall)
                     }
                     Text(
-                        "주황색: 큰 소리가 있었던 시간 (3단계에서 코골이·잠꼬대로 구분해요)",
+                        "주황색: 큰 소리가 있었던 시간 (3단계에서 코골이·잠꼬대로 구분해요)\n빨간색: 마이크가 막혀 소리가 안 들어온 시간",
                         style = MaterialTheme.typography.labelSmall,
                     )
                 }
@@ -174,6 +201,14 @@ private fun LoudnessChart(bins: List<NightSummary.MinuteBin>, totalMinutes: Int)
         val minDb = 10.0
         val maxDb = 90.0
         for (bin in bins) {
+            if (bin.micBlocked) {
+                drawRect(
+                    color = Blocked.copy(alpha = 0.35f),
+                    topLeft = Offset(bin.minuteIndex * barWidth, 0f),
+                    size = Size(maxOf(barWidth, 1f), size.height),
+                )
+                continue
+            }
             val ratio = ((bin.maxDb - minDb) / (maxDb - minDb)).toFloat().coerceIn(0.02f, 1f)
             val h = size.height * ratio
             drawRect(

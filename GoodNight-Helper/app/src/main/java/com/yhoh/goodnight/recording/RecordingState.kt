@@ -14,6 +14,7 @@ object RecordingState {
         val baselineDb: Double? = null,
         val eventCount: Int = 0,
         val armed: Boolean = false, // 잠들기 전 대기 시간이 끝났는지
+        val micBlocked: Boolean = false, // 다른 앱이 마이크를 가져가 무음만 들어오는 중
         val lastFinishedSessionId: Long? = null, // 방금 끝난 기록 (결과 화면으로 이동용)
     )
 

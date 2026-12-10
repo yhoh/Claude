@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yhoh.goodnight.data.NightSummary
 import com.yhoh.goodnight.recording.RecordingState
+import com.yhoh.goodnight.ui.theme.Blocked
 import com.yhoh.goodnight.ui.theme.Quiet
 import com.yhoh.goodnight.ui.theme.SnoreLoud
 import kotlinx.coroutines.delay
@@ -76,8 +77,12 @@ fun SleepingScreen(status: RecordingState.Status, onStop: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                if (status.armed) "소리 이벤트 ${status.eventCount}번" else "잠들기 전 대기 중이에요",
-                color = Color.White.copy(alpha = 0.7f),
+                when {
+                    status.micBlocked -> "마이크가 다른 앱에 막혀 있어요"
+                    status.armed -> "소리 이벤트 ${status.eventCount}번"
+                    else -> "잠들기 전 대기 중이에요"
+                },
+                color = if (status.micBlocked) Blocked else Color.White.copy(alpha = 0.7f),
             )
             Spacer(Modifier.height(32.dp))
             LevelBar(status.currentDb, status.baselineDb)

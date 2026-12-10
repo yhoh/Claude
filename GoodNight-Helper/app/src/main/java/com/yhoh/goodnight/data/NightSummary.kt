@@ -5,8 +5,14 @@ package com.yhoh.goodnight.data
  */
 object NightSummary {
 
-    /** 1분 묶음 하나: 평균·최대 소리 크기와 이벤트가 있었는지 */
-    data class MinuteBin(val minuteIndex: Int, val avgDb: Double, val maxDb: Double, val hasEvent: Boolean)
+    /** 1분 묶음 하나: 평균·최대 소리 크기, 이벤트가 있었는지, 마이크가 막혔는지(절반 이상 무음) */
+    data class MinuteBin(
+        val minuteIndex: Int,
+        val avgDb: Double,
+        val maxDb: Double,
+        val hasEvent: Boolean,
+        val micBlocked: Boolean = false,
+    )
 
     /**
      * 1초 샘플을 1분 단위로 묶는다. 샘플이 없는 분은 빠진다.
@@ -28,14 +34,22 @@ object NightSummary {
             .groupBy { ((it.first - startTime) / 60_000).toInt() }
             .toSortedMap()
             .map { (minute, list) ->
+                val blocked = list.count { isBlocked(it.second) }
                 MinuteBin(
                     minuteIndex = minute,
                     avgDb = list.sumOf { it.second } / list.size,
                     maxDb = list.maxOf { it.second },
                     hasEvent = minute in eventMinutes,
+                    micBlocked = blocked * 2 > list.size,
                 )
             }
     }
+
+    /** 완전한 무음(0 dB)은 다른 앱이 마이크를 가져간 시간이다 */
+    fun isBlocked(db: Double): Boolean = db <= 0.0
+
+    /** 마이크가 막혀 있던 시간(초). 샘플은 1초에 하나 */
+    fun blockedSeconds(dbs: List<Double>): Long = dbs.count { isBlocked(it) }.toLong()
 
     /** "7시간 05분" 형식 */
     fun formatDuration(millis: Long): String {
