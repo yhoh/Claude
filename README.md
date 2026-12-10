@@ -6,6 +6,6 @@
 |---|---|
 | [LogViewer](LogViewer/) | 로그 파일을 필터링·강조해서 보는 윈도우 프로그램 (Python) |
 | [Workout-Plan&Tracker](Workout-Plan&Tracker/) | 맨몸 운동 루틴을 짜고 매일 기록하는 안드로이드 앱 (Kotlin) |
-| [GoodNight-Helper](GoodNight-Helper/) | 밤새 코골이·잠꼬대를 녹음·분석하고 수면 점수를 보여주는 안드로이드 앱 (Kotlin, 개발 중) |
+| [GoodNight-Helper](GoodNight-Helper/) | 밤새 코골이·잠꼬대를 녹음·분석하고 수면 점수를 보여주는 안드로이드 앱 (Kotlin, 2단계까지 만들고 종료) |
 
 각 폴더의 README에 실행·설치 방법이 있습니다.
