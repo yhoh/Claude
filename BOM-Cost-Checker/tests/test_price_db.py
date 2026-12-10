@@ -304,3 +304,14 @@ def test_sync_rates_weekend_only_range_is_skipped(tmp_path):
         rates.calls.clear()
         summary = db.sync_rates(end=date(2014, 1, 12), start=date(2014, 1, 1), currencies=("USD",))  # 일요일
         assert rates.calls == [] and summary.synced_until == date(2014, 1, 12)
+
+
+def test_source_folder_is_remembered(tmp_path, report_folder, request_folder, fake_rates):
+    from bomcost.price_db import PriceDb
+
+    with PriceDb(tmp_path / "p.db", rate_fetcher=fake_rates, series_fetcher=fake_rates.series) as db:
+        assert db.source_folder("daily") is None
+        db.update_from_folder(report_folder)
+        db.update_requests_from_folder(request_folder)
+        assert db.source_folder("daily") == str(report_folder.resolve())
+        assert db.source_folder("request") == str(request_folder.resolve())

@@ -26,8 +26,11 @@ def root():
 def app(root, tmp_path, fake_rates):
     from bomcost.gui import PriceDbApp
 
-    return PriceDbApp(root, settings_file=tmp_path / "settings.json", rate_fetcher=fake_rates,
-                      series_fetcher=fake_rates.series)
+    opened = []
+    app = PriceDbApp(root, settings_file=tmp_path / "settings.json", rate_fetcher=fake_rates,
+                     series_fetcher=fake_rates.series, file_opener=opened.append)
+    app.opened = opened  # 테스트: 실제로 엑셀을 띄우지 않고 연 파일만 기록
+    return app
 
 
 def wait_update(app, timeout=10):
@@ -204,3 +207,40 @@ def test_sort_records_text_ignores_case():
     rows = [make("b사"), make(None), make("A사"), make("a2")]
     assert [p.vendor for p in sort_records(rows, vendor_col, False)] == ["a2", "A사", "b사", None]
     assert [p.vendor for p in sort_records(rows, vendor_col, True)] == ["b사", "A사", "a2", None]
+
+
+def test_open_source_file_from_each_side(ready_app, report_folder, request_folder):
+    app = ready_app
+    app.part_var.set("CL10B104KB8NNNC")
+    app.lookup()
+    app.daily_table.open_item("0")  # 맨 위 줄 = 2025-01-09
+    assert app.opened == [report_folder / "2025" / "자재일보 - 250109.xlsx"]
+
+    # 정렬한 뒤에도 보이는 줄의 원본을 연다 (수량 오름차순: 100, 4000, 8000 → 둘째 줄은 2023)
+    app.daily_table.sort_by("qty")
+    app.daily_table.table.selection_set("1")
+    app.daily_table.open_selected()  # Enter 키
+    assert app.opened[-1] == report_folder / "2023" / "자재일보 - 230104.xlsx"
+
+    app.request_table.open_item("1")  # 오른쪽 둘째 줄 = 2013 품의서
+    assert app.opened[-1] == request_folder / "물품구매품의서_130520_준비오지_100SET.xlsx"
+    assert app.opened[-1].is_file()
+
+
+def test_open_source_uses_db_folder_when_screen_folder_empty(ready_app, request_folder):
+    app = ready_app
+    app.request_folder_var.set("")  # 공유 DB만 고른 사용자: DB 갱신 때 읽은 폴더를 쓴다
+    app.part_var.set("TLC555CDR")
+    app.lookup()
+    app.request_table.open_item("0")
+    assert app.opened == [request_folder / "물품구매품의서-20180509동국일렉콘스.xlsx"]
+
+
+def test_open_source_missing_file_warns(ready_app, report_folder):
+    app = ready_app
+    app.part_var.set("WR04X6801FTL")
+    app.lookup()
+    (report_folder / "2021" / "자재일보 - 210104.xlsx").unlink()
+    assert app.daily_table.open_item("0") is None
+    assert app.opened == []
+    assert "원본 파일을 찾을 수 없습니다" in app.log.get("1.0", "end")

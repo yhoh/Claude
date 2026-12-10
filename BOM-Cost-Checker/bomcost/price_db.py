@@ -415,6 +415,12 @@ class PriceDb:
             )
             return self.conn.total_changes - before
 
+    def source_folder(self, kind: str) -> str | None:
+        """마지막 DB 갱신 때 읽은 폴더. kind: 'daily'(자재일보) 또는 'request'(물품구매품의서)."""
+        table = {"daily": "source_files", "request": "request_files"}[kind]
+        row = self.conn.execute("SELECT value FROM meta WHERE key = ?", (f"folder:{table}",)).fetchone()
+        return row["value"] if row else None
+
     def _set_meta(self, key: str, value: str) -> None:
         with self.conn:
             self.conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)", (key, value))
@@ -425,6 +431,8 @@ class PriceDb:
             raise FileNotFoundError(f"폴더가 없음: {folder}")
 
         summary = UpdateSummary()
+        # 원본 파일을 열 때 쓰도록 폴더 위치를 기억해 둔다 (DB에는 폴더 안의 상대 경로만 있다)
+        self._set_meta(f"folder:{file_table}", str(folder.resolve()))
         files = list(find_report_files(folder))
         for index, path in enumerate(files, start=1):
             rel_path = path.relative_to(folder).as_posix()

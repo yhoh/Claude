@@ -4,6 +4,7 @@
 - 부품번호를 입력하고 [조회]를 누르면 검색 결과가 좌우 두 창에 나온다.
   왼쪽은 자재일보(입고 기록), 오른쪽은 물품구매품의서(구매 품의 품목)이다.
 - 각 결과 표는 열 제목을 누르면 그 항목으로 정렬된다.
+- 결과 표의 줄을 더블 클릭(또는 Enter)하면 그 기록이 들어 있는 원본 엑셀 파일을 연다.
 - 고른 폴더와 DB 파일은 설정 파일에 저장해서 다음 실행 때 그대로 쓴다.
 """
 
@@ -12,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import queue
+import subprocess
 import sys
 import threading
 import tkinter as tk
@@ -152,9 +154,11 @@ def stats_text(s: DbStats) -> str:
 class ResultTable:
     """검색 결과 창 하나: 요약 글자 + 정렬되는 표."""
 
-    def __init__(self, parent, title: str, columns: list[Column]):
+    def __init__(self, parent, title: str, columns: list[Column], on_open: Callable[[Any], None] | None = None):
         self.columns = columns
         self.rows: list = []
+        self.shown: list = []  # 표에 보이는 순서대로의 기록 (줄 id = 순번)
+        self.on_open = on_open
         self.sort_column: str | None = None  # None이면 DB 순서 (최근 날짜부터)
         self.sort_descending = False
         self.summary_var = tk.StringVar()
@@ -170,6 +174,8 @@ class ResultTable:
             self.table.heading(col.id, text=col.title, command=lambda c=col.id: self.sort_by(c))
             self.table.column(col.id, width=col.width, minwidth=40, anchor=col.anchor, stretch=False)
         self.table.tag_configure(ISSUE_TAG, foreground="#b00020")
+        self.table.bind("<Double-1>", self._on_double_click)
+        self.table.bind("<Return>", lambda _event: self.open_selected())
         yscroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.table.yview)
         xscroll = ttk.Scrollbar(table_frame, orient="horizontal", command=self.table.xview)
         self.table.configure(yscrollcommand=yscroll.set, xscrollcommand=xscroll.set)
@@ -193,6 +199,24 @@ class ResultTable:
             self.sort_descending = False
         self._fill()
 
+    def record_at(self, item_id: str):
+        return self.shown[int(item_id)] if item_id else None
+
+    def open_item(self, item_id: str) -> None:
+        record = self.record_at(item_id)
+        if record is not None and self.on_open:
+            self.on_open(record)
+
+    def open_selected(self) -> None:
+        selection = self.table.selection()
+        if selection:
+            self.open_item(selection[0])
+
+    def _on_double_click(self, event) -> None:
+        # 열 제목을 더블 클릭한 경우(정렬)는 무시하고, 줄을 더블 클릭했을 때만 연다
+        if self.table.identify_region(event.x, event.y) in ("cell", "tree"):
+            self.open_item(self.table.identify_row(event.y))
+
     def column_values(self, column_id: str) -> list[str]:
         index = [c.id for c in self.columns].index(column_id)
         return [self.table.item(item, "values")[index] for item in self.table.get_children()]
@@ -203,8 +227,9 @@ class ResultTable:
             column = next(c for c in self.columns if c.id == self.sort_column)
             rows = sort_records(rows, column, self.sort_descending)
         self.table.delete(*self.table.get_children())
-        for r in rows:
-            self.table.insert("", "end", values=[c.text(r) for c in self.columns],
+        self.shown = list(rows)
+        for index, r in enumerate(self.shown):
+            self.table.insert("", "end", iid=str(index), values=[c.text(r) for c in self.columns],
                               tags=(ISSUE_TAG,) if r.issues else ())
         # 정렬 중인 열 제목에 ▲(오름차순) / ▼(내림차순) 표시
         for col in self.columns:
@@ -218,8 +243,10 @@ class PriceDbApp:
     """단가 DB 화면."""
 
     def __init__(self, root: tk.Tk, settings_file: Path | None = None,
-                 rate_fetcher: RateFetcher = fetch_rate, series_fetcher: SeriesFetcher = fetch_series):
+                 rate_fetcher: RateFetcher = fetch_rate, series_fetcher: SeriesFetcher = fetch_series,
+                 file_opener: Callable[[Path], None] | None = None):
         self.root = root
+        self.file_opener = file_opener or open_file
         self.rate_fetcher = rate_fetcher
         self.series_fetcher = series_fetcher
         self.last_rate_sync: RateSyncSummary | None = None
@@ -286,13 +313,15 @@ class PriceDbApp:
         entry.bind("<Return>", lambda _event: self.lookup())
         ttk.Button(bar, text="조회", command=self.lookup).pack(side="left")
         ttk.Label(bar, text="  (# = 아무 글자 하나, 정확히 맞는 부품이 없으면 일부만 맞는 부품을 찾음, "
-                            "열 제목을 누르면 정렬)", foreground="gray").pack(side="left")
+                            "열 제목을 누르면 정렬, 줄을 더블 클릭하면 원본 엑셀 열기)", foreground="gray").pack(side="left")
 
         # 좌우로 나눈 검색 결과 창 (가운데 경계선을 끌어서 폭을 바꿀 수 있다)
         panes = ttk.PanedWindow(lookup, orient="horizontal")
         panes.pack(fill="both", expand=True, **pad)
-        self.daily_table = ResultTable(panes, "자재일보 (입고 기록)", DAILY_COLUMNS)
-        self.request_table = ResultTable(panes, "물품구매품의서 (구매 품의)", REQUEST_COLUMNS)
+        self.daily_table = ResultTable(panes, "자재일보 (입고 기록)", DAILY_COLUMNS,
+                                       on_open=lambda r: self.open_source(r, "daily"))
+        self.request_table = ResultTable(panes, "물품구매품의서 (구매 품의)", REQUEST_COLUMNS,
+                                         on_open=lambda r: self.open_source(r, "request"))
         panes.add(self.daily_table.frame, weight=1)
         panes.add(self.request_table.frame, weight=1)
 
@@ -483,6 +512,36 @@ class PriceDbApp:
             return rows, f"'{part}'가 들어간 부품 {names}종, {label} 기록 {len(rows)}건"
         return [], f"'{part}' {label} 기록이 없습니다."
 
+    # ---- 원본 파일 열기 ----
+
+    def source_file(self, record, kind: str) -> Path | None:
+        """기록의 원본 엑셀 파일 경로. 화면에 고른 폴더를 먼저 보고, 없으면 DB 갱신 때 읽은 폴더를 본다."""
+        folders = [self.folder_var.get() if kind == "daily" else self.request_folder_var.get()]
+        db_path = self.db_var.get().strip()
+        if db_path and Path(db_path).exists():
+            with PriceDb(db_path) as db:
+                folders.append(db.source_folder(kind))
+        for folder in folders:
+            if folder and folder.strip():
+                path = Path(folder.strip()) / record.source_path
+                if path.is_file():
+                    return path
+        return None
+
+    def open_source(self, record, kind: str) -> Path | None:
+        path = self.source_file(record, kind)
+        if path is None:
+            name = "자재일보" if kind == "daily" else "물품구매품의서"
+            self._warn(f"원본 파일을 찾을 수 없습니다: {record.source_path}\n"
+                       f"{name} 폴더 위치가 맞는지 확인해 주세요.")
+            return None
+        try:
+            self.file_opener(path)
+        except OSError as error:
+            self._warn(f"파일을 열지 못했습니다: {path}\n{error}")
+            return None
+        return path
+
     # ---- 공통 ----
 
     def refresh_status(self) -> None:
@@ -508,6 +567,16 @@ class PriceDbApp:
             messagebox.showwarning(APP_TITLE, message, parent=self.root)
         else:
             self._set_log(message)
+
+
+def open_file(path: Path) -> None:
+    """파일을 기본 프로그램(엑셀)으로 연다."""
+    if sys.platform == "win32":
+        os.startfile(path)  # noqa: S606 (윈도우 전용)
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", str(path)])
+    else:
+        subprocess.Popen(["xdg-open", str(path)])
 
 
 def best_date(record: Purchase | RequestRecord):
