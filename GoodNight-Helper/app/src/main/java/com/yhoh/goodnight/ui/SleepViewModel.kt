@@ -35,8 +35,9 @@ class SleepViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setDelay(minutes: Int) {
-        settings.sleepDelayMinutes = minutes
-        _delayMinutes.value = minutes
+        val value = Settings.clampDelay(minutes)
+        settings.sleepDelayMinutes = value
+        _delayMinutes.value = value
     }
 
     fun setThreshold(db: Int) {
@@ -47,13 +48,16 @@ class SleepViewModel(app: Application) : AndroidViewModel(app) {
     fun session(id: Long): Flow<SleepSession?> = dao.observeSession(id)
     fun events(id: Long): Flow<List<SoundEvent>> = dao.observeEvents(id)
 
-    /** 그래프용 1분 묶음 */
-    suspend fun minuteBins(session: SleepSession, events: List<SoundEvent>): List<NightSummary.MinuteBin> =
-        NightSummary.minuteBins(
+    /** 그래프용 1분 묶음과 마이크가 막혀 있던 시간(초) */
+    suspend fun chartData(session: SleepSession, events: List<SoundEvent>): Pair<List<NightSummary.MinuteBin>, Long> {
+        val samples = dao.samples(session.id).map { it.time to it.db.toDouble() }
+        val bins = NightSummary.minuteBins(
             startTime = session.startTime,
-            samples = dao.samples(session.id).map { it.time to it.db.toDouble() },
+            samples = samples,
             events = events.map { it.startTime to it.durationSeconds },
         )
+        return bins to NightSummary.blockedSeconds(samples.map { it.second })
+    }
 
     fun toggleStar(event: SoundEvent) {
         viewModelScope.launch { dao.setStarred(event.id, !event.starred) }

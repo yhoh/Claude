@@ -125,6 +125,8 @@ class RecordingService : Service() {
         var eventCount = 0
         var eventSeconds = 0L
         var second = 0L
+        var silencedRun = 0
+        var micBlockedShown = false
 
         suspend fun saveEvent(event: EventDetector.Event) {
             writer?.close()
@@ -159,10 +161,20 @@ class RecordingService : Service() {
                 if (filled < chunk.size) break
 
                 val db = LoudnessMeter.rmsDb(chunk)
-                baseline.add(db)
+                // 완전한 무음(0)은 실제 방 소리가 아니라 다른 앱이 마이크를 가져가
+                // 안드로이드가 이 앱에 빈 소리를 주는 상태다. 기준 소음 계산에서 뺀다.
+                val silencedNow = LoudnessMeter.isSilenced(db)
+                silencedRun = if (silencedNow) silencedRun + 1 else 0
+                if (!silencedNow) baseline.add(db)
                 val base = baseline.baseline() ?: db
                 val now = startTime + second * 1000
-                val armed = now - startTime >= armDelayMs
+                val armed = now - startTime >= armDelayMs && !silencedNow
+
+                val micBlocked = silencedRun >= SILENCE_ALERT_SECONDS
+                if (micBlocked != micBlockedShown) {
+                    micBlockedShown = micBlocked
+                    notifyMicState(micBlocked)
+                }
 
                 when (detector.process(second, db, base, armed)) {
                     EventDetector.Action.START -> {
@@ -188,7 +200,9 @@ class RecordingService : Service() {
                     dao.insertSamples(pendingSamples.toList())
                     pendingSamples.clear()
                 }
-                RecordingState.update { it.copy(currentDb = db, baselineDb = base, armed = armed) }
+                RecordingState.update {
+                    it.copy(currentDb = db, baselineDb = base, armed = armed, micBlocked = micBlocked)
+                }
                 second++
             }
         } finally {
@@ -214,7 +228,12 @@ class RecordingService : Service() {
         }
     }
 
-    private fun buildNotification(): Notification {
+    private fun notifyMicState(blocked: Boolean) {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.notify(NOTIFICATION_ID, buildNotification(blocked))
+    }
+
+    private fun buildNotification(micBlocked: Boolean = false): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
@@ -227,8 +246,12 @@ class RecordingService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("수면 녹음 중")
-            .setContentText("코골이와 잠꼬대를 듣고 있어요. 아침에 앱을 열어 멈춰 주세요.")
+            .setContentTitle(if (micBlocked) "마이크가 다른 앱에 막혀 있어요" else "수면 녹음 중")
+            .setContentText(
+                if (micBlocked) "다른 앱(삼성 헬스 코골이 감지 등)이 마이크를 쓰는 동안은 소리가 들어오지 않아요."
+                else "코골이와 잠꼬대를 듣고 있어요. 아침에 앱을 열어 멈춰 주세요."
+            )
+            .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setContentIntent(openApp)
             .build()
@@ -246,6 +269,8 @@ class RecordingService : Service() {
         private const val TAG = "RecordingService"
         const val SAMPLE_RATE = 16_000
         const val PRE_ROLL_SECONDS = 2
+        /** 이만큼 연속으로 완전한 무음이면 "마이크 막힘"으로 알린다 */
+        const val SILENCE_ALERT_SECONDS = 10
         private const val CHANNEL_ID = "recording"
         private const val NOTIFICATION_ID = 1
         private const val ACTION_STOP = "com.yhoh.goodnight.STOP"

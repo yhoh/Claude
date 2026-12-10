@@ -7,7 +7,7 @@
   - `LogViewer/`: 로그 뷰어 (Python, tkinter)
   - `BOM-Cost-Checker/`: 자재일보 단가 DB로 BOM 원가를 계산하는 윈도우 프로그램 (Python)
   - `Workout-Plan&Tracker/`: 맨몸 운동 계획·기록 안드로이드 앱 (Kotlin)
-  - `GoodNight-Helper/`: 코골이·잠꼬대 녹음과 수면 점수 안드로이드 앱 (Kotlin). 명세는 `GoodNight-Helper/docs/SPEC.md`
+  - `GoodNight-Helper/`: 코골이·잠꼬대 녹음과 수면 점수 안드로이드 앱 (Kotlin). 명세는 `GoodNight-Helper/docs/SPEC.md`. 2026-12-10 종료, 정리는 `GoodNight-Helper/docs/PROJECT_SUMMARY.md`
 - 폴더 이름에 `&`가 있으므로 셸에서는 따옴표로 감싼다: `cd "Workout-Plan&Tracker"`
 
 ## 언어

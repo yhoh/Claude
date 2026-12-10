@@ -14,6 +14,7 @@ val SnoreLight = Color(0xFFFFD54F)
 val SnoreLoud = Color(0xFFFF8A3D)
 val SnoreEpic = Color(0xFFFF4D4D)
 val Talk = Color(0xFF4FC3F7)
+val Blocked = Color(0xFFE53935)
 
 private val colors = darkColorScheme(
     primary = Moon,

@@ -47,6 +47,6 @@ interface SleepDao {
     @Query("SELECT * FROM loudness_sample WHERE sessionId = :sessionId ORDER BY time")
     suspend fun samples(sessionId: Long): List<LoudnessSample>
 
-    @Query("SELECT AVG(db) FROM loudness_sample WHERE sessionId = :sessionId")
+    @Query("SELECT AVG(db) FROM loudness_sample WHERE sessionId = :sessionId AND db > 0")
     suspend fun averageDb(sessionId: Long): Double?
 }
