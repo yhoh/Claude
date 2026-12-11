@@ -132,7 +132,17 @@ def settings_path() -> Path:
     return folder / "settings.json"
 
 
-# 프로그램 폴더에 두는 공통 설정 파일. 배포 담당자가 공유 DB와 자료 폴더 위치를 적어 두면
+def default_db_path() -> Path:
+    """DB 파일을 고르지 않았을 때 쓰는 내 PC의 단가 DB 위치.
+
+    Windows: %LOCALAPPDATA%\\BOMCostChecker\\단가DB.db (사용자마다 따로, 로밍 프로필에 올라가지 않음)
+    """
+    base = os.environ.get("LOCALAPPDATA")
+    folder = Path(base) / "BOMCostChecker" if base else Path.home() / ".local" / "share" / "bomcost"
+    return folder / "단가DB.db"
+
+
+# 프로그램 폴더에 두는 공통 설정 파일(선택). 배포 담당자가 자료 폴더나 DB 위치를 적어 두면
 # 처음 실행하는 사람(개인 설정이 아직 없는 사람)에게 그 값이 채워진다.
 DEFAULT_SETTINGS_FILE = Path(__file__).resolve().parent.parent / "default_settings.json"
 
@@ -258,7 +268,7 @@ class PriceDbApp:
 
     def __init__(self, root: tk.Tk, settings_file: Path | None = None,
                  rate_fetcher: RateFetcher = fetch_rate, series_fetcher: SeriesFetcher = fetch_series,
-                 file_opener: Callable[[Path], None] | None = None):
+                 file_opener: Callable[[Path], None] | None = None, default_db: Path | None = None):
         self.root = root
         self.file_opener = file_opener or open_file
         self.rate_fetcher = rate_fetcher
@@ -269,7 +279,8 @@ class PriceDbApp:
 
         self.folder_var = tk.StringVar(value=settings.get("report_folder", ""))
         self.request_folder_var = tk.StringVar(value=settings.get("request_folder", ""))
-        self.db_var = tk.StringVar(value=settings.get("db_path", ""))
+        # DB 파일을 따로 고르지 않으면 내 PC의 기본 위치에 만든다 (사용자마다 각자의 DB)
+        self.db_var = tk.StringVar(value=settings.get("db_path") or str(default_db or default_db_path()))
         self.part_var = tk.StringVar()
         self.status_var = tk.StringVar()
         self.progress_var = tk.StringVar()
@@ -354,9 +365,6 @@ class PriceDbApp:
         folder = filedialog.askdirectory(title=title, initialdir=var.get() or None)
         if folder:
             var.set(str(Path(folder)))
-            if not self.db_var.get():
-                # DB 파일을 아직 안 골랐으면 고른 폴더 옆에 둔다
-                self.db_var.set(str(Path(folder).parent / "prices.db"))
             self._save_settings()
             self.refresh_status()
 

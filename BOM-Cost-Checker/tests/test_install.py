@@ -89,3 +89,33 @@ def test_default_settings_fill_missing_values(tmp_path):
     settings = load_settings(personal, defaults)
     assert settings["db_path"] == r"D:\my.db"  # 개인 설정이 우선
     assert settings["report_folder"] == r"\\server\daily"  # 빈 값은 공통 설정으로
+
+
+def test_make_release_zip(tmp_path):
+    import zipfile
+
+    from bomcost import release
+
+    (tmp_path / "bomcost").mkdir()
+    (tmp_path / "bomcost" / "__init__.py").write_text('__version__ = "9.8.7"\n', encoding="utf-8")
+    (tmp_path / "bomcost" / "gui.py").write_text("", encoding="utf-8")
+    (tmp_path / "bomcost" / "__pycache__").mkdir()
+    (tmp_path / "bomcost" / "__pycache__" / "gui.cpython-312.pyc").write_bytes(b"")
+    for name in ("BOMCostChecker.pyw", "install.bat", "requirements-run.txt", "README.txt"):
+        (tmp_path / name).write_text("x", encoding="utf-8")
+    (tmp_path / "packages").mkdir()
+    (tmp_path / "packages" / "openpyxl-3.1.5-py2.py3-none-any.whl").write_bytes(b"")
+    (tmp_path / "단가DB.db").write_bytes(b"")  # 회사 자료와 DB는 넣지 않는다
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_x.py").write_text("", encoding="utf-8")
+
+    target = release.make_release(tmp_path, tmp_path / "dist")
+    assert target.name == "BOM-Cost-Checker-9.8.7.zip"
+    with zipfile.ZipFile(target) as archive:
+        names = sorted(archive.namelist())
+    assert names == sorted([
+        "BOM-Cost-Checker/BOMCostChecker.pyw", "BOM-Cost-Checker/install.bat",
+        "BOM-Cost-Checker/requirements-run.txt", "BOM-Cost-Checker/README.txt",
+        "BOM-Cost-Checker/bomcost/__init__.py", "BOM-Cost-Checker/bomcost/gui.py",
+        "BOM-Cost-Checker/packages/openpyxl-3.1.5-py2.py3-none-any.whl",
+    ])

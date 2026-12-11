@@ -9,18 +9,20 @@ BOM 파일의 부품마다 단가를 적용해 전체 원가를 계산하는 윈
 3. 윈도우 화면
 4. 설치 파일(setup.exe) 배포
 
-## 사용자 PC에 배포 (Python 설치형)
-설치 파일(setup.exe) 없이, 사용자가 Python을 설치하고 공유 폴더의 프로그램을 실행하는 방식입니다.
+## 사용자 PC에 배포 (Python 설치형, 사용자마다 각자의 DB)
+설치 파일(setup.exe) 없이, 사용자가 Python을 설치하고 프로그램 폴더를 내 PC에 두어 실행합니다.
+자재일보·물품구매품의서는 사용자가 각자 보관하고, 단가 DB도 각자 만듭니다.
 
-1. 배포 담당자: 아래 파일을 공유 폴더(예: `\\서버\공유\BOM-Cost-Checker`)에 복사합니다.
-   `BOMCostChecker.pyw`, `bomcost\`, `install.bat`, `requirements-run.txt`
-   - 인터넷(pypi.org)이 막힌 PC가 있으면 `make_offline_packages.bat`을 한 번 실행해 `packages\` 폴더도 함께 둡니다.
-   - 공유 DB와 자료 폴더 위치를 `default_settings.json`에 적어 두면 처음 실행하는 사람에게 그 값이 채워집니다
-     (`default_settings.example.json` 참고).
+1. 배포 담당자: `make_offline_packages.bat`(처음 한 번), `make_release.bat`을 실행해
+   `dist\BOM-Cost-Checker-<버전>.zip`을 만들어 나눠 줍니다.
+   zip에는 `BOMCostChecker.pyw`, `bomcost\`, `install.bat`, `requirements-run.txt`, `packages\`, `README.txt`(사용 안내)만 들어갑니다.
 2. 사용자: python.org에서 Python 3.11 이상(64비트)을 설치하고 "Add python.exe to PATH"를 체크합니다.
-3. 사용자: 공유 폴더의 `install.bat`을 더블클릭합니다. 필요한 패키지를 설치하고 바탕화면에 바로가기를 만듭니다.
+3. 사용자: zip을 내 PC에 풀고 `install.bat`을 더블클릭합니다. 필요한 패키지를 설치하고 바탕화면에 바로가기를 만듭니다.
+4. 사용자: 프로그램에서 내 자재일보·물품구매품의서 폴더를 고르고 [DB 갱신]을 누릅니다.
+   DB 파일을 따로 고르지 않으면 `%LOCALAPPDATA%\BOMCostChecker\단가DB.db`에 만들어집니다.
 
-업데이트는 공유 폴더의 `bomcost\` 폴더와 `BOMCostChecker.pyw`를 바꾸면 끝입니다 (사용자는 프로그램을 다시 열기만 하면 됨).
+업데이트는 새 zip의 `bomcost\` 폴더와 `BOMCostChecker.pyw`로 바꾸면 됩니다. 내 단가 DB와 설정은 그대로 남습니다.
+(선택) 모두 같은 폴더 위치를 쓴다면 프로그램 폴더에 `default_settings.json`을 두어 처음 실행할 때 채울 수 있습니다 (`default_settings.example.json` 참고).
 
 ## 개발 준비
 ```
