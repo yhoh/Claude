@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import gc
 import json
 import os
 import queue
@@ -131,11 +132,24 @@ def settings_path() -> Path:
     return folder / "settings.json"
 
 
-def load_settings(path: Path) -> dict:
+# 프로그램 폴더에 두는 공통 설정 파일. 배포 담당자가 공유 DB와 자료 폴더 위치를 적어 두면
+# 처음 실행하는 사람(개인 설정이 아직 없는 사람)에게 그 값이 채워진다.
+DEFAULT_SETTINGS_FILE = Path(__file__).resolve().parent.parent / "default_settings.json"
+
+
+def read_json(path: Path) -> dict:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def load_settings(path: Path, defaults_file: Path | None = None) -> dict:
+    """개인 설정을 읽는다. 개인 설정에 없는 항목은 프로그램 폴더의 공통 설정 값으로 채운다."""
+    settings = read_json(defaults_file or DEFAULT_SETTINGS_FILE)
+    settings.update({k: v for k, v in read_json(path).items() if v})
+    return settings
 
 
 def save_settings(path: Path, settings: dict) -> None:
@@ -396,6 +410,8 @@ class PriceDbApp:
         self.update_button.configure(state="disabled")
         self.progress.configure(value=0, maximum=1)
         self._set_log("DB 갱신을 시작합니다…")
+        # 버려진 tkinter 객체가 작업 스레드에서 정리되면 멈출 수 있으므로(Python 3.15) 여기서 먼저 정리한다
+        gc.collect()
         threading.Thread(target=self._update_worker, args=(jobs, db_path), daemon=True).start()
         self.root.after(100, self._poll_events)
         return True

@@ -1,0 +1,5 @@
+{
+  "db_path": "\\\\서버\\공유\\BOM-Cost-Checker\\data\\단가DB.db",
+  "report_folder": "\\\\서버\\공유\\자재일보",
+  "request_folder": "\\\\서버\\공유\\물품구매품의서"
+}

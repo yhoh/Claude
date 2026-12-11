@@ -1,5 +1,6 @@
 """화면 테스트. tkinter나 화면(디스플레이)이 없으면 건너뛴다."""
 
+import gc
 import os
 import sys
 import time
@@ -20,6 +21,7 @@ def root():
     window.withdraw()
     yield window
     window.destroy()
+    gc.collect()  # tkinter 객체는 메인 스레드에서 정리되어야 한다 (다음 테스트의 작업 스레드에서 정리되면 멈춤)
 
 
 @pytest.fixture
