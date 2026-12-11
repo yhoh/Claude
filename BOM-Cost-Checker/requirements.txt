@@ -1,5 +1,5 @@
-# 엑셀(.xlsx) 읽기·쓰기
-openpyxl>=3.1
+# 실행에 필요한 패키지 (엑셀 읽기·쓰기)
+-r requirements-run.txt
 # 테스트용
 pytest>=8.0
 # 윈도우 실행 파일(exe) 빌드용 (build_exe.bat)

@@ -1,5 +1,6 @@
 """화면 테스트. tkinter나 화면(디스플레이)이 없으면 건너뛴다."""
 
+import gc
 import os
 import sys
 import time
@@ -20,6 +21,7 @@ def root():
     window.withdraw()
     yield window
     window.destroy()
+    gc.collect()  # tkinter 객체는 메인 스레드에서 정리되어야 한다 (다음 테스트의 작업 스레드에서 정리되면 멈춤)
 
 
 @pytest.fixture
@@ -28,7 +30,8 @@ def app(root, tmp_path, fake_rates):
 
     opened = []
     app = PriceDbApp(root, settings_file=tmp_path / "settings.json", rate_fetcher=fake_rates,
-                     series_fetcher=fake_rates.series, file_opener=opened.append)
+                     series_fetcher=fake_rates.series, file_opener=opened.append,
+                     default_db=tmp_path / "local" / "BOMCostChecker" / "단가DB.db")
     app.opened = opened  # 테스트: 실제로 엑셀을 띄우지 않고 연 파일만 기록
     return app
 
@@ -244,3 +247,21 @@ def test_open_source_missing_file_warns(ready_app, report_folder):
     assert app.daily_table.open_item("0") is None
     assert app.opened == []
     assert "원본 파일을 찾을 수 없습니다" in app.log.get("1.0", "end")
+
+
+def test_default_db_in_my_pc(app, report_folder, tmp_path):
+    """DB 파일을 고르지 않아도 내 PC의 기본 위치에 DB를 만든다 (사용자마다 각자의 DB)."""
+    default = tmp_path / "local" / "BOMCostChecker" / "단가DB.db"
+    assert app.db_var.get() == str(default)
+    app.folder_var.set(str(report_folder))
+    assert app.start_update()
+    wait_update(app)
+    assert app.last_error is None
+    assert default.is_file()  # 폴더가 없어도 만든다
+
+
+def test_default_db_path_uses_localappdata(monkeypatch, tmp_path):
+    from bomcost.gui import default_db_path
+
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    assert default_db_path() == tmp_path / "BOMCostChecker" / "단가DB.db"

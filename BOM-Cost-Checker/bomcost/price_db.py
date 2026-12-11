@@ -234,6 +234,7 @@ class PriceDb:
         self.db_path = Path(db_path)
         self.rate_fetcher = rate_fetcher
         self.series_fetcher = series_fetcher
+        Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)  # 처음 만들 때 폴더도 만든다
         self.conn = sqlite3.connect(self.db_path)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")

@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import gc
 import json
 import os
 import queue
@@ -131,11 +132,34 @@ def settings_path() -> Path:
     return folder / "settings.json"
 
 
-def load_settings(path: Path) -> dict:
+def default_db_path() -> Path:
+    """DB 파일을 고르지 않았을 때 쓰는 내 PC의 단가 DB 위치.
+
+    Windows: %LOCALAPPDATA%\\BOMCostChecker\\단가DB.db (사용자마다 따로, 로밍 프로필에 올라가지 않음)
+    """
+    base = os.environ.get("LOCALAPPDATA")
+    folder = Path(base) / "BOMCostChecker" if base else Path.home() / ".local" / "share" / "bomcost"
+    return folder / "단가DB.db"
+
+
+# 프로그램 폴더에 두는 공통 설정 파일(선택). 배포 담당자가 자료 폴더나 DB 위치를 적어 두면
+# 처음 실행하는 사람(개인 설정이 아직 없는 사람)에게 그 값이 채워진다.
+DEFAULT_SETTINGS_FILE = Path(__file__).resolve().parent.parent / "default_settings.json"
+
+
+def read_json(path: Path) -> dict:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def load_settings(path: Path, defaults_file: Path | None = None) -> dict:
+    """개인 설정을 읽는다. 개인 설정에 없는 항목은 프로그램 폴더의 공통 설정 값으로 채운다."""
+    settings = read_json(defaults_file or DEFAULT_SETTINGS_FILE)
+    settings.update({k: v for k, v in read_json(path).items() if v})
+    return settings
 
 
 def save_settings(path: Path, settings: dict) -> None:
@@ -244,7 +268,7 @@ class PriceDbApp:
 
     def __init__(self, root: tk.Tk, settings_file: Path | None = None,
                  rate_fetcher: RateFetcher = fetch_rate, series_fetcher: SeriesFetcher = fetch_series,
-                 file_opener: Callable[[Path], None] | None = None):
+                 file_opener: Callable[[Path], None] | None = None, default_db: Path | None = None):
         self.root = root
         self.file_opener = file_opener or open_file
         self.rate_fetcher = rate_fetcher
@@ -255,7 +279,8 @@ class PriceDbApp:
 
         self.folder_var = tk.StringVar(value=settings.get("report_folder", ""))
         self.request_folder_var = tk.StringVar(value=settings.get("request_folder", ""))
-        self.db_var = tk.StringVar(value=settings.get("db_path", ""))
+        # DB 파일을 따로 고르지 않으면 내 PC의 기본 위치에 만든다 (사용자마다 각자의 DB)
+        self.db_var = tk.StringVar(value=settings.get("db_path") or str(default_db or default_db_path()))
         self.part_var = tk.StringVar()
         self.status_var = tk.StringVar()
         self.progress_var = tk.StringVar()
@@ -340,9 +365,6 @@ class PriceDbApp:
         folder = filedialog.askdirectory(title=title, initialdir=var.get() or None)
         if folder:
             var.set(str(Path(folder)))
-            if not self.db_var.get():
-                # DB 파일을 아직 안 골랐으면 고른 폴더 옆에 둔다
-                self.db_var.set(str(Path(folder).parent / "prices.db"))
             self._save_settings()
             self.refresh_status()
 
@@ -396,6 +418,8 @@ class PriceDbApp:
         self.update_button.configure(state="disabled")
         self.progress.configure(value=0, maximum=1)
         self._set_log("DB 갱신을 시작합니다…")
+        # 버려진 tkinter 객체가 작업 스레드에서 정리되면 멈출 수 있으므로(Python 3.15) 여기서 먼저 정리한다
+        gc.collect()
         threading.Thread(target=self._update_worker, args=(jobs, db_path), daemon=True).start()
         self.root.after(100, self._poll_events)
         return True
