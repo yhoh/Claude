@@ -9,3 +9,5 @@
 packages/
 # 배포 담당자가 만드는 공통 설정 (회사 경로가 들어 있음)
 default_settings.json
+# 배포 zip에 들어가는 사용 안내
+!README.txt
