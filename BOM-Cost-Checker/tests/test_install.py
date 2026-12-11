@@ -105,6 +105,7 @@ def test_make_release_zip(tmp_path):
         (tmp_path / name).write_text("x", encoding="utf-8")
     (tmp_path / "packages").mkdir()
     (tmp_path / "packages" / "openpyxl-3.1.5-py2.py3-none-any.whl").write_bytes(b"")
+    (tmp_path / "default_settings.json").write_text("{}", encoding="utf-8")
     (tmp_path / "단가DB.db").write_bytes(b"")  # 회사 자료와 DB는 넣지 않는다
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests" / "test_x.py").write_text("", encoding="utf-8")
@@ -116,6 +117,7 @@ def test_make_release_zip(tmp_path):
     assert names == sorted([
         "BOM-Cost-Checker/BOMCostChecker.pyw", "BOM-Cost-Checker/install.bat",
         "BOM-Cost-Checker/requirements-run.txt", "BOM-Cost-Checker/README.txt",
+        "BOM-Cost-Checker/default_settings.json",
         "BOM-Cost-Checker/bomcost/__init__.py", "BOM-Cost-Checker/bomcost/gui.py",
         "BOM-Cost-Checker/packages/openpyxl-3.1.5-py2.py3-none-any.whl",
     ])

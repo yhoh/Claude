@@ -13,7 +13,8 @@ from pathlib import Path
 
 APP_DIR = Path(__file__).resolve().parent.parent
 TOP_FOLDER = "BOM-Cost-Checker"
-FILES = ["BOMCostChecker.pyw", "install.bat", "requirements-run.txt", "README.txt"]
+# default_settings.json은 배포 담당자가 만들어 둔 경우에만 들어간다
+FILES = ["BOMCostChecker.pyw", "install.bat", "requirements-run.txt", "README.txt", "default_settings.json"]
 FOLDERS = {"bomcost": "*.py", "packages": "*.whl"}
 
 
