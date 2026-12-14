@@ -1,8 +1,8 @@
 """윈도우 화면 (tkinter).
 
-- 자재일보 폴더, 물품구매품의서 폴더, 단가 DB 파일을 고르고 [DB 갱신]을 누르면 DB를 만들거나 갱신한다.
-- 부품번호를 입력하고 [조회]를 누르면 검색 결과가 좌우 두 창에 나온다.
-  왼쪽은 자재일보(입고 기록), 오른쪽은 물품구매품의서(구매 품의 품목)이다.
+- 자재일보 폴더, 물품구매품의서 폴더, 발주서 폴더, 단가 DB 파일을 고르고 [DB 갱신]을 누르면 DB를 만들거나 갱신한다.
+- 부품번호를 입력하고 [조회]를 누르면 검색 결과가 나란히 세 창에 나온다.
+  왼쪽부터 물품구매품의서(구매 품의 품목), 발주서(발주 품목), 자재일보(입고 기록)이다.
 - 각 결과 표는 열 제목을 누르면 그 항목으로 정렬된다.
 - 결과 표의 줄을 더블 클릭(또는 Enter)하면 그 기록이 들어 있는 원본 엑셀 파일을 연다.
 - 고른 폴더와 DB 파일은 설정 파일에 저장해서 다음 실행 때 그대로 쓴다.
@@ -25,7 +25,15 @@ from typing import Any, Callable
 
 from bomcost import __version__
 from bomcost.exchange import RateFetcher, SeriesFetcher, fetch_rate, fetch_series
-from bomcost.price_db import DbStats, PriceDb, Purchase, RateSyncSummary, RequestRecord, UpdateSummary
+from bomcost.price_db import (
+    DbStats,
+    OrderRecord,
+    PriceDb,
+    Purchase,
+    RateSyncSummary,
+    RequestRecord,
+    UpdateSummary,
+)
 
 APP_TITLE = "BOM Cost Checker"
 ISSUE_TAG = "issue"
@@ -62,7 +70,7 @@ class Column:
     key: Callable[[Any], Any]  # 정렬 기준 값 (None이면 맨 아래)
 
 
-# 왼쪽: 자재일보 입고 기록
+# 오른쪽: 자재일보 입고 기록
 DAILY_COLUMNS = [
     Column("date", "입고일", 90, "center", lambda p: p.report_date.isoformat(), lambda p: p.report_date),
     Column("part", "부품번호", 170, "w", lambda p: p.part_number, lambda p: p.part_number),
@@ -77,7 +85,7 @@ DAILY_COLUMNS = [
     Column("source", "원본 파일", 180, "w", lambda p: p.source_path, lambda p: p.source_path),
 ]
 
-# 오른쪽: 물품구매품의서 품목
+# 왼쪽: 물품구매품의서 품목
 REQUEST_COLUMNS = [
     Column("date", "품의일", 90, "center", lambda r: r.request_date.isoformat(), lambda r: r.request_date),
     Column("part", "PART Code", 170, "w", lambda r: r.part_number, lambda r: r.part_number),
@@ -96,7 +104,36 @@ REQUEST_COLUMNS = [
 ]
 
 
-def foreign_text(record: RequestRecord) -> str:
+# 가운데: 발주서 품목
+ORDER_COLUMNS = [
+    Column("date", "발주일", 90, "center", lambda r: r.order_date.isoformat(), lambda r: r.order_date),
+    Column("part", "품명", 170, "w", lambda r: r.part_number, lambda r: r.part_number),
+    Column("price", "단가(원)", 90, "e", lambda r: format_price(r.unit_price) or (r.price_text or ""),
+           lambda r: r.unit_price or None),
+    Column("qty", "Q'ty", 70, "e", lambda r: format_number(r.quantity), lambda r: r.quantity),
+    Column("vendor", "고객사", 110, "w", lambda r: r.vendor or "", lambda r: r.vendor),
+    Column("issues", "확인 필요", 100, "w", lambda r: _issues_text(r) or "", _issues_text),
+    Column("foreign", "외화 단가 (환율)", 190, "w", lambda r: foreign_text(r), lambda r: r.foreign_price),
+    Column("amount", "금액 (발주서 통화)", 110, "e", lambda r: format_number(r.amount), lambda r: r.amount or None),
+    Column("order_no", "발주번호", 120, "w", lambda r: r.order_no or "", lambda r: r.order_no),
+    Column("description", "품명 원문", 200, "w", lambda r: _one_line(r.item_name), lambda r: r.item_name),
+    Column("source", "원본 파일", 220, "w", lambda r: r.source_path, lambda r: r.source_path),
+]
+
+# 자료 종류 → 화면 이름
+KIND_NAMES = {"request": "물품구매품의서", "order": "발주서", "daily": "자재일보"}
+
+
+def record_date(record):
+    """기록의 날짜 (입고일, 품의일, 발주일)."""
+    for name in ("report_date", "request_date", "order_date"):
+        value = getattr(record, name, None)
+        if value is not None:
+            return value
+    return None
+
+
+def foreign_text(record: RequestRecord | OrderRecord) -> str:
     """외화 단가 표시: '4.5 USD × 1,060.42 (2014-01-14)', 환율을 못 받아왔으면 '4.5 USD (환율 없음)'."""
     if not record.currency:
         return ""
@@ -120,7 +157,7 @@ def sort_records(rows: list, column: Column, descending: bool) -> list:
         v = column.key(r)
         return v.casefold() if isinstance(v, str) else v
 
-    filled.sort(key=lambda r: getattr(r, "report_date", None) or r.request_date, reverse=True)
+    filled.sort(key=record_date, reverse=True)
     filled.sort(key=value, reverse=descending)
     return filled + empty
 
@@ -279,6 +316,7 @@ class PriceDbApp:
 
         self.folder_var = tk.StringVar(value=settings.get("report_folder", ""))
         self.request_folder_var = tk.StringVar(value=settings.get("request_folder", ""))
+        self.order_folder_var = tk.StringVar(value=settings.get("order_folder", ""))
         # DB 파일을 따로 고르지 않으면 내 PC의 기본 위치에 만든다 (사용자마다 각자의 DB)
         self.db_var = tk.StringVar(value=settings.get("db_path") or str(default_db or default_db_path()))
         self.part_var = tk.StringVar()
@@ -291,7 +329,7 @@ class PriceDbApp:
         self.last_error: str | None = None
 
         root.title(f"{APP_TITLE} {__version__} - 부품 단가 DB")
-        root.geometry("1500x800")
+        root.geometry("1800x850")
         root.minsize(900, 550)
         self._build()
         self.refresh_status()
@@ -308,6 +346,7 @@ class PriceDbApp:
         rows = [
             ("자재일보 폴더", self.folder_var, self.choose_folder),
             ("물품구매품의서 폴더", self.request_folder_var, self.choose_request_folder),
+            ("발주서 폴더", self.order_folder_var, self.choose_order_folder),
             ("단가 DB 파일", self.db_var, self.choose_db),
         ]
         for index, (label, var, command) in enumerate(rows):
@@ -316,7 +355,7 @@ class PriceDbApp:
             ttk.Button(setup, text="찾아보기…", command=command).grid(row=index, column=2, **pad)
 
         action = ttk.Frame(setup)
-        action.grid(row=3, column=0, columnspan=3, sticky="ew", **pad)
+        action.grid(row=len(rows), column=0, columnspan=3, sticky="ew", **pad)
         action.columnconfigure(1, weight=1)
         self.update_button = ttk.Button(action, text="DB 갱신", command=self.start_update)
         self.update_button.grid(row=0, column=0, padx=(0, 8))
@@ -324,8 +363,8 @@ class PriceDbApp:
         self.progress.grid(row=0, column=1, sticky="ew")
         ttk.Label(action, textvariable=self.progress_var, width=70).grid(row=0, column=2, padx=(8, 0), sticky="w")
 
-        self.log = tk.Text(setup, height=4, wrap="none", state="disabled")
-        self.log.grid(row=4, column=0, columnspan=3, sticky="ew", **pad)
+        self.log = tk.Text(setup, height=6, wrap="none", state="disabled")
+        self.log.grid(row=len(rows) + 1, column=0, columnspan=3, sticky="ew", **pad)
 
         lookup = ttk.LabelFrame(self.root, text="부품 조회")
         lookup.pack(fill="both", expand=True, padx=8, pady=4)
@@ -340,18 +379,39 @@ class PriceDbApp:
         ttk.Label(bar, text="  (# = 아무 글자 하나, 정확히 맞는 부품이 없으면 일부만 맞는 부품을 찾음, "
                             "열 제목을 누르면 정렬, 줄을 더블 클릭하면 원본 엑셀 열기)", foreground="gray").pack(side="left")
 
-        # 좌우로 나눈 검색 결과 창 (가운데 경계선을 끌어서 폭을 바꿀 수 있다)
+        # 나란히 세 검색 결과 창: 왼쪽 물품구매품의서, 가운데 발주서, 오른쪽 자재일보
+        # (창 사이 경계선을 끌어서 폭을 바꿀 수 있다)
         panes = ttk.PanedWindow(lookup, orient="horizontal")
         panes.pack(fill="both", expand=True, **pad)
-        self.daily_table = ResultTable(panes, "자재일보 (입고 기록)", DAILY_COLUMNS,
-                                       on_open=lambda r: self.open_source(r, "daily"))
         self.request_table = ResultTable(panes, "물품구매품의서 (구매 품의)", REQUEST_COLUMNS,
                                          on_open=lambda r: self.open_source(r, "request"))
-        panes.add(self.daily_table.frame, weight=1)
-        panes.add(self.request_table.frame, weight=1)
+        self.order_table = ResultTable(panes, "발주서 (발주 품목)", ORDER_COLUMNS,
+                                       on_open=lambda r: self.open_source(r, "order"))
+        self.daily_table = ResultTable(panes, "자재일보 (입고 기록)", DAILY_COLUMNS,
+                                       on_open=lambda r: self.open_source(r, "daily"))
+        for table in self.result_tables:
+            panes.add(table.frame, weight=1)
+        self.panes = panes
+        # 처음 화면에 나올 때 세 창을 같은 폭으로 나눈다 (표의 열 폭 합이 달라 저절로는 같지 않다)
+        self._panes_split = False
+        panes.bind("<Configure>", self._split_panes_evenly, add="+")
 
         ttk.Label(self.root, textvariable=self.status_var, relief="sunken", anchor="w").pack(
             fill="x", side="bottom")
+
+    def _split_panes_evenly(self, event=None) -> None:
+        width = self.panes.winfo_width()
+        if self._panes_split or width < 300:
+            return
+        self._panes_split = True
+        count = len(self.result_tables)
+        for index in range(count - 1):
+            self.panes.sashpos(index, width * (index + 1) // count)
+
+    @property
+    def result_tables(self) -> list[ResultTable]:
+        """화면 왼쪽부터의 결과 창."""
+        return [self.request_table, self.order_table, self.daily_table]
 
     # ---- 설정 ----
 
@@ -360,6 +420,9 @@ class PriceDbApp:
 
     def choose_request_folder(self) -> None:
         self._choose_folder(self.request_folder_var, "물품구매품의서 폴더 선택")
+
+    def choose_order_folder(self) -> None:
+        self._choose_folder(self.order_folder_var, "발주서 폴더 선택")
 
     def _choose_folder(self, var: tk.StringVar, title: str) -> None:
         folder = filedialog.askdirectory(title=title, initialdir=var.get() or None)
@@ -387,6 +450,7 @@ class PriceDbApp:
         save_settings(self.settings_file, {
             "report_folder": self.folder_var.get(),
             "request_folder": self.request_folder_var.get(),
+            "order_folder": self.order_folder_var.get(),
             "db_path": self.db_var.get(),
         })
 
@@ -394,11 +458,12 @@ class PriceDbApp:
 
     def start_update(self) -> bool:
         """DB 갱신을 백그라운드에서 시작한다. 시작하지 못하면 False.
-        폴더를 고른 자료만 갱신한다 (둘 중 하나만 골라도 된다)."""
+        폴더를 고른 자료만 갱신한다 (셋 중 하나만 골라도 된다)."""
         if self.busy:
             return False
         jobs = []
-        for name, var in (("자재일보", self.folder_var), ("물품구매품의서", self.request_folder_var)):
+        for name, var in (("자재일보", self.folder_var), ("물품구매품의서", self.request_folder_var),
+                          ("발주서", self.order_folder_var)):
             folder = var.get().strip()
             if folder:
                 if not Path(folder).is_dir():
@@ -406,7 +471,7 @@ class PriceDbApp:
                     return False
                 jobs.append((name, folder))
         if not jobs:
-            self._warn("자재일보 폴더나 물품구매품의서 폴더를 먼저 골라주세요.")
+            self._warn("자재일보, 물품구매품의서, 발주서 폴더 중 하나 이상을 먼저 골라주세요.")
             return False
         db_path = self.db_var.get().strip()
         if not db_path:
@@ -432,9 +497,11 @@ class PriceDbApp:
                 rate_sync = db.sync_rates(progress=lambda i, n, text:
                                           self.events.put(("progress", "환율", i, n, text)))
                 self.events.put(("rates", rate_sync))
-                # 2) 자재일보, 물품구매품의서 (외화 단가는 저장된 환율로 원화로 바꿈)
+                # 2) 자재일보, 물품구매품의서, 발주서 (외화 단가는 저장된 환율로 원화로 바꿈)
+                updates = {"자재일보": db.update_from_folder, "물품구매품의서": db.update_requests_from_folder,
+                           "발주서": db.update_orders_from_folder}
                 for name, folder in jobs:
-                    update = db.update_from_folder if name == "자재일보" else db.update_requests_from_folder
+                    update = updates[name]
                     summary = update(folder, progress=lambda i, n, path, name=name:
                                      self.events.put(("progress", name, i, n, path)))
                     self.events.put(("summary", name, summary))
@@ -506,19 +573,20 @@ class PriceDbApp:
     def lookup(self) -> None:
         part = self.part_var.get().strip()
         if not part:
-            self.daily_table.set_rows([], "")
-            self.request_table.set_rows([], "")
+            for table in self.result_tables:
+                table.set_rows([], "")
             return
         db_path = self.db_var.get().strip()
         if not db_path or not Path(db_path).exists():
             message = "단가 DB가 없습니다. 먼저 [DB 갱신]을 눌러주세요."
-            self.daily_table.set_rows([], message)
-            self.request_table.set_rows([], message)
+            for table in self.result_tables:
+                table.set_rows([], message)
             return
         with PriceDb(db_path) as db:
-            self.daily_table.set_rows(*self._search(part, db.find_purchases, db.latest_price, "입고"))
             self.request_table.set_rows(
                 *self._search(part, db.find_requests, db.latest_request_price, "품의"))
+            self.order_table.set_rows(*self._search(part, db.find_orders, db.latest_order_price, "발주"))
+            self.daily_table.set_rows(*self._search(part, db.find_purchases, db.latest_price, "입고"))
 
     @staticmethod
     def _search(part: str, find, latest, label: str) -> tuple[list, str]:
@@ -540,7 +608,8 @@ class PriceDbApp:
 
     def source_file(self, record, kind: str) -> Path | None:
         """기록의 원본 엑셀 파일 경로. 화면에 고른 폴더를 먼저 보고, 없으면 DB 갱신 때 읽은 폴더를 본다."""
-        folders = [self.folder_var.get() if kind == "daily" else self.request_folder_var.get()]
+        screen = {"daily": self.folder_var, "request": self.request_folder_var, "order": self.order_folder_var}
+        folders = [screen[kind].get()]
         db_path = self.db_var.get().strip()
         if db_path and Path(db_path).exists():
             with PriceDb(db_path) as db:
@@ -555,7 +624,7 @@ class PriceDbApp:
     def open_source(self, record, kind: str) -> Path | None:
         path = self.source_file(record, kind)
         if path is None:
-            name = "자재일보" if kind == "daily" else "물품구매품의서"
+            name = KIND_NAMES[kind]
             self._warn(f"원본 파일을 찾을 수 없습니다: {record.source_path}\n"
                        f"{name} 폴더 위치가 맞는지 확인해 주세요.")
             return None
@@ -574,11 +643,11 @@ class PriceDbApp:
             self.status_var.set("단가 DB 없음. 폴더와 DB 파일을 고른 뒤 [DB 갱신]을 누르세요.")
             return
         with PriceDb(db_path) as db:
-            daily, request = db.stats(), db.request_stats()
+            daily, request, order = db.stats(), db.request_stats(), db.order_stats()
             rate_count, _first, rate_last = db.rate_stats()
         rates = f"환율 {rate_last}까지" if rate_count else "환율 없음"
-        self.status_var.set(f"자재일보: {stats_text(daily)}    |    물품구매품의서: {stats_text(request)}"
-                            f"    |    {rates}")
+        self.status_var.set(f"물품구매품의서: {stats_text(request)}  |  발주서: {stats_text(order)}"
+                            f"  |  자재일보: {stats_text(daily)}  |  {rates}")
 
     def _set_log(self, text: str) -> None:
         self.log.configure(state="normal")
@@ -603,8 +672,8 @@ def open_file(path: Path) -> None:
         subprocess.Popen(["xdg-open", str(path)])
 
 
-def best_date(record: Purchase | RequestRecord):
-    return getattr(record, "report_date", None) or record.request_date
+def best_date(record: Purchase | RequestRecord | OrderRecord):
+    return record_date(record)
 
 
 def main() -> int:

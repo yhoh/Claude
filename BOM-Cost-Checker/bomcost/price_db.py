@@ -1,8 +1,9 @@
 """부품 단가 DB (SQLite).
 
-두 가지 자료를 각각 따로 저장한다.
+세 가지 자료를 각각 따로 저장한다.
 - 자재일보 (입고 기록): source_files, purchases 테이블
 - 물품구매품의서 (구매 품의 품목): request_files, request_items 테이블
+- 발주서 (발주 품목): order_files, order_items 테이블
 
 폴더의 파일을 모두 읽어, 같은 부품을 여러 번 산 기록까지 한 줄도 빠짐없이 저장한다.
 다시 갱신할 때는 새 파일과 바뀐 파일만 읽는다.
@@ -31,6 +32,7 @@ from bomcost.exchange import (
     fetch_rate,
     fetch_series,
 )
+from bomcost.purchase_order import OrderItem, PurchaseOrderError, read_purchase_order
 from bomcost.purchase_request import (
     ISSUE_FOREIGN_PRICE,
     PurchaseRequestError,
@@ -38,7 +40,7 @@ from bomcost.purchase_request import (
     read_purchase_request,
 )
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -108,6 +110,41 @@ CREATE TABLE IF NOT EXISTS request_items (
 );
 CREATE INDEX IF NOT EXISTS idx_request_items_part_key ON request_items(part_key);
 CREATE INDEX IF NOT EXISTS idx_request_items_date ON request_items(request_date);
+-- 읽어 들인 발주서 파일. path는 발주서 폴더 기준 상대 경로다.
+CREATE TABLE IF NOT EXISTS order_files (
+    id           INTEGER PRIMARY KEY,
+    path         TEXT NOT NULL UNIQUE,
+    size         INTEGER NOT NULL,
+    mtime        REAL NOT NULL,
+    report_date  TEXT NOT NULL,
+    imported_at  TEXT NOT NULL,
+    record_count INTEGER NOT NULL
+);
+-- 발주서 품목. unit_price는 원화 단가다 (외화는 발주 날짜 환율로 바꾼 값, 바꾸기 전에는 NULL).
+CREATE TABLE IF NOT EXISTS order_items (
+    id            INTEGER PRIMARY KEY,
+    file_id       INTEGER NOT NULL REFERENCES order_files(id) ON DELETE CASCADE,
+    order_date    TEXT NOT NULL,
+    row_no        INTEGER,
+    part_number   TEXT NOT NULL,
+    part_key      TEXT NOT NULL,
+    item_name     TEXT NOT NULL,  -- 품명 칸 원문
+    name_key      TEXT NOT NULL,  -- 품명 검색용 (공백 없음, 대문자)
+    description   TEXT,
+    unit_price    REAL,
+    price_text    TEXT,
+    quantity      REAL,
+    amount        REAL,           -- 금액 칸 (단가와 같은 통화)
+    vendor        TEXT,
+    order_no      TEXT,
+    issues        TEXT NOT NULL DEFAULT '',
+    currency      TEXT,
+    foreign_price REAL,
+    exchange_rate REAL,
+    rate_date     TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_order_items_part_key ON order_items(part_key);
+CREATE INDEX IF NOT EXISTS idx_order_items_date ON order_items(order_date);
 -- 영업일별 환율 (1 외화 = rate 원). DB 갱신 때 2013년부터 어제까지 미리 받아 둔다.
 CREATE TABLE IF NOT EXISTS rate_history (
     currency   TEXT NOT NULL,
@@ -134,6 +171,11 @@ REQUEST_ITEM_EXTRA_COLUMNS = {
 }
 
 ISSUE_SEPARATOR = "; "
+
+# 외화 단가를 원화로 바꾸는 표: (품목 테이블, 날짜 열)
+FOREIGN_PRICE_TABLES = (("request_items", "request_date"), ("order_items", "order_date"))
+# 자료 종류 → 파일 테이블
+FILE_TABLES = {"daily": "source_files", "request": "request_files", "order": "order_files"}
 
 
 @dataclass
@@ -177,6 +219,33 @@ class RequestRecord:
     total: float | None
     total_with_vat: float | None
     remark: str | None
+    source_path: str
+    row_no: int | None
+    issues: list[str]
+    currency: str | None = None
+    foreign_price: float | None = None
+    exchange_rate: float | None = None
+    rate_date: date | None = None
+
+    @property
+    def usable(self) -> bool:
+        return not self.issues and bool(self.unit_price)
+
+
+@dataclass
+class OrderRecord:
+    """DB에 저장된 발주서 품목 한 줄."""
+
+    order_date: date
+    part_number: str
+    item_name: str
+    description: str | None
+    unit_price: float | None
+    price_text: str | None
+    quantity: float | None
+    amount: float | None
+    vendor: str | None
+    order_no: str | None
     source_path: str
     row_no: int | None
     issues: list[str]
@@ -288,24 +357,46 @@ class PriceDb:
 
         summary = self._update(folder, "request_files", read, PurchaseRequestError,
                                self._insert_request_items, progress)
-        self.convert_foreign_prices(summary)
+        self.convert_foreign_prices(summary, tables=(("request_items", "request_date"),))
+        return summary
+
+    def update_orders_from_folder(
+        self, folder: str | Path, progress: ProgressCallback | None = None
+    ) -> UpdateSummary:
+        """발주서 폴더 전체(하위 폴더 포함)를 읽어 DB를 갱신한다. 규칙은 자재일보와 같다.
+        달러 등 외화 단가는 발주 날짜의 환율로 원화로 바꾼다."""
+
+        def read(path: Path) -> tuple[date, list[OrderItem]]:
+            order = read_purchase_order(path)
+            return order.order_date, order.items
+
+        summary = self._update(folder, "order_files", read, PurchaseOrderError,
+                               self._insert_order_items, progress)
+        self.convert_foreign_prices(summary, tables=(("order_items", "order_date"),))
         return summary
 
     # ---- 외화 단가 → 원화 ----
 
-    def convert_foreign_prices(self, summary: UpdateSummary | None = None) -> UpdateSummary:
-        """아직 원화로 바꾸지 못한 외화 단가를 품의 날짜의 환율로 바꾼다.
+    def convert_foreign_prices(self, summary: UpdateSummary | None = None,
+                               tables=FOREIGN_PRICE_TABLES) -> UpdateSummary:
+        """아직 원화로 바꾸지 못한 외화 단가를 품의·발주 날짜의 환율로 바꾼다.
 
         인터넷이 안 되면 그대로 두고 '외화 단가' 표시를 남긴다. 다음 DB 갱신 때 다시 시도한다.
         """
         summary = summary or UpdateSummary()
+        network_failed = False
+        for table, date_column in tables:
+            network_failed = self._convert_table(table, date_column, summary, network_failed)
+        return summary
+
+    def _convert_table(self, table: str, date_column: str, summary: UpdateSummary,
+                       network_failed: bool) -> bool:
         rows = self.conn.execute(
-            "SELECT id, request_date, currency, foreign_price, issues FROM request_items"
+            f"SELECT id, {date_column} AS day, currency, foreign_price, issues FROM {table}"
             " WHERE currency IS NOT NULL AND exchange_rate IS NULL AND foreign_price IS NOT NULL"
         ).fetchall()
-        network_failed = False
         for row in rows:
-            day = date.fromisoformat(row["request_date"])
+            day = date.fromisoformat(row["day"])
             rate = self.rate_for(row["currency"], day)
             if rate is None and not network_failed:
                 try:
@@ -321,13 +412,13 @@ class PriceDb:
             issues = [i for i in row["issues"].split(ISSUE_SEPARATOR) if i and i != ISSUE_FOREIGN_PRICE]
             with self.conn:
                 self.conn.execute(
-                    "UPDATE request_items SET unit_price = ?, exchange_rate = ?, rate_date = ?, issues = ?"
+                    f"UPDATE {table} SET unit_price = ?, exchange_rate = ?, rate_date = ?, issues = ?"
                     " WHERE id = ?",
                     (round(row["foreign_price"] * rate.rate, 2), rate.rate, rate.rate_date.isoformat(),
                      ISSUE_SEPARATOR.join(issues), row["id"]),
                 )
             summary.converted_prices += 1
-        return summary
+        return network_failed
 
     # ---- 환율 미리 저장 ----
 
@@ -417,8 +508,8 @@ class PriceDb:
             return self.conn.total_changes - before
 
     def source_folder(self, kind: str) -> str | None:
-        """마지막 DB 갱신 때 읽은 폴더. kind: 'daily'(자재일보) 또는 'request'(물품구매품의서)."""
-        table = {"daily": "source_files", "request": "request_files"}[kind]
+        """마지막 DB 갱신 때 읽은 폴더. kind: 'daily'(자재일보), 'request'(물품구매품의서), 'order'(발주서)."""
+        table = FILE_TABLES[kind]
         row = self.conn.execute("SELECT value FROM meta WHERE key = ?", (f"folder:{table}",)).fetchone()
         return row["value"] if row else None
 
@@ -499,6 +590,26 @@ class PriceDb:
             ],
         )
 
+    def _insert_order_items(self, file_id: int, items: list[OrderItem]) -> None:
+        self.conn.executemany(
+            "INSERT INTO order_items(file_id, order_date, row_no, part_number, part_key, item_name, name_key,"
+            " description, unit_price, price_text, quantity, amount, vendor, order_no, issues,"
+            " currency, foreign_price)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (
+                    file_id, i.order_date.isoformat(), i.row_no, i.part_number, i.part_key,
+                    i.item_name, normalize_part_number(i.item_name), i.description,
+                    # 외화 단가는 원화로 바꾸기 전까지 unit_price를 비워 둔다
+                    None if i.currency else i.unit_price, i.price_text,
+                    i.quantity, i.amount, i.vendor, i.order_no,
+                    ISSUE_SEPARATOR.join(i.issues),
+                    i.currency, i.unit_price if i.currency else None,
+                )
+                for i in items
+            ],
+        )
+
     def _insert_records(self, file_id: int, records: list[PurchaseRecord]) -> None:
         self.conn.executemany(
             "INSERT INTO purchases(file_id, report_date, row_no, part_number, part_key,"
@@ -560,6 +671,33 @@ class PriceDb:
             (arg,),
         ).fetchall()
         return [_row_to_request(row) for row in rows]
+
+    def find_orders(self, part_number: str, contains: bool = False) -> list[OrderRecord]:
+        """부품번호의 발주서 품목을 최근 날짜부터 모두 돌려준다. 검색 규칙은 find_purchases와 같다.
+        contains=True이면 품명 칸 전체에서 찾는다 (예: '아답타 24V/5A (WTS-2405W)'의 'WTS-2405W')."""
+        condition = part_condition(part_number, contains)
+        if condition is None:
+            return []
+        where, arg = condition
+        if contains:
+            where = where.replace("p.part_key", "p.name_key")
+        rows = self.conn.execute(
+            "SELECT p.*, f.path AS source_path FROM order_items p"
+            " JOIN order_files f ON f.id = p.file_id"
+            f" WHERE {where} ORDER BY p.order_date DESC, p.id DESC",
+            (arg,),
+        ).fetchall()
+        return [_row_to_order(row) for row in rows]
+
+    def latest_order_price(self, part_number: str) -> OrderRecord | None:
+        """문제 표시가 없는 가장 최근 발주서 단가."""
+        for record in self.find_orders(part_number):
+            if record.usable:
+                return record
+        return None
+
+    def order_stats(self) -> DbStats:
+        return self._stats("order_files", "order_items", "order_date")
 
     def latest_request_price(self, part_number: str) -> RequestRecord | None:
         """문제 표시가 없는 가장 최근 물품구매품의서 단가."""
@@ -663,6 +801,28 @@ def _row_to_request(row: sqlite3.Row) -> RequestRecord:
         total=row["total"],
         total_with_vat=row["total_with_vat"],
         remark=row["remark"],
+        source_path=row["source_path"],
+        row_no=row["row_no"],
+        issues=row["issues"].split(ISSUE_SEPARATOR) if row["issues"] else [],
+    )
+
+
+def _row_to_order(row: sqlite3.Row) -> OrderRecord:
+    return OrderRecord(
+        order_date=date.fromisoformat(row["order_date"]),
+        part_number=row["part_number"],
+        item_name=row["item_name"],
+        description=row["description"],
+        unit_price=row["unit_price"],
+        price_text=row["price_text"],
+        quantity=row["quantity"],
+        amount=row["amount"],
+        vendor=row["vendor"],
+        order_no=row["order_no"],
+        currency=row["currency"],
+        foreign_price=row["foreign_price"],
+        exchange_rate=row["exchange_rate"],
+        rate_date=date.fromisoformat(row["rate_date"]) if row["rate_date"] else None,
         source_path=row["source_path"],
         row_no=row["row_no"],
         issues=row["issues"].split(ISSUE_SEPARATOR) if row["issues"] else [],
