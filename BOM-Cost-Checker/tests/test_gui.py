@@ -70,17 +70,22 @@ def test_update_all_folders(ready_app):
     status = app.status_var.get()
     assert "자재일보: 파일 3개, 6줄" in status and "물품구매품의서: 파일 3개, 4줄" in status
     assert "발주서: 파일 2개, 4줄" in status
-    # 상태 줄도 화면 순서(품의서, 발주서, 자재일보)대로
-    assert status.index("물품구매품의서") < status.index("발주서") < status.index("자재일보")
+    # 상태 줄도 화면 순서(품의서, 자재일보, 발주서)대로
+    assert status.index("물품구매품의서") < status.index("자재일보") < status.index("발주서")
 
 
 def test_result_panes_order(ready_app):
-    """결과창: 왼쪽 물품구매품의서, 가운데 발주서, 오른쪽 자재일보."""
+    """결과창: 왼쪽 물품구매품의서, 가운데 자재일보, 오른쪽 발주서."""
     app = ready_app
     titles = [table.frame.cget("text") for table in app.result_tables]
-    assert titles == ["물품구매품의서 (구매 품의)", "발주서 (발주 품목)", "자재일보 (입고 기록)"]
+    assert titles == ["물품구매품의서 (구매 품의)", "자재일보 (입고 기록)", "발주서 (발주 품목)"]
     panes = app.request_table.frame.master
     assert [str(p) for p in panes.panes()] == [str(t.frame) for t in app.result_tables]
+    # 폴더 줄도 같은 순서: 물품구매품의서, 자재일보, 발주서, 단가 DB 파일
+    setup = app.update_button.master.master
+    labels = [w.cget("text") for w in sorted(setup.grid_slaves(column=0), key=lambda w: int(w.grid_info()["row"]))
+              if w.winfo_class() == "TLabel"]
+    assert labels == ["물품구매품의서 폴더", "자재일보 폴더", "발주서 폴더", "단가 DB 파일"]
 
 
 def test_lookup_fills_order_pane(ready_app):
@@ -124,7 +129,7 @@ def test_lookup_fills_daily_and_request(ready_app):
     app = ready_app
     app.part_var.set("cl10b104kb8nnnc")
     app.lookup()
-    # 오른쪽: 자재일보
+    # 가운데: 자재일보
     assert app.daily_table.column_values("date") == ["2025-01-09", "2023-01-04", "2021-01-04"]
     assert "최근 단가: 3.1원" in app.daily_table.summary_var.get()
     first = app.daily_table.table.get_children()[0]

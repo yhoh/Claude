@@ -1,8 +1,8 @@
 """윈도우 화면 (tkinter).
 
-- 자재일보 폴더, 물품구매품의서 폴더, 발주서 폴더, 단가 DB 파일을 고르고 [DB 갱신]을 누르면 DB를 만들거나 갱신한다.
+- 물품구매품의서 폴더, 자재일보 폴더, 발주서 폴더, 단가 DB 파일을 고르고 [DB 갱신]을 누르면 DB를 만들거나 갱신한다.
 - 부품번호를 입력하고 [조회]를 누르면 검색 결과가 나란히 세 창에 나온다.
-  왼쪽부터 물품구매품의서(구매 품의 품목), 발주서(발주 품목), 자재일보(입고 기록)이다.
+  왼쪽부터 물품구매품의서(구매 품의 품목), 자재일보(입고 기록), 발주서(발주 품목)이다.
 - 각 결과 표는 열 제목을 누르면 그 항목으로 정렬된다.
 - 결과 표의 줄을 더블 클릭(또는 Enter)하면 그 기록이 들어 있는 원본 엑셀 파일을 연다.
 - 고른 폴더와 DB 파일은 설정 파일에 저장해서 다음 실행 때 그대로 쓴다.
@@ -70,7 +70,7 @@ class Column:
     key: Callable[[Any], Any]  # 정렬 기준 값 (None이면 맨 아래)
 
 
-# 오른쪽: 자재일보 입고 기록
+# 가운데: 자재일보 입고 기록
 DAILY_COLUMNS = [
     Column("date", "입고일", 90, "center", lambda p: p.report_date.isoformat(), lambda p: p.report_date),
     Column("part", "부품번호", 170, "w", lambda p: p.part_number, lambda p: p.part_number),
@@ -104,7 +104,7 @@ REQUEST_COLUMNS = [
 ]
 
 
-# 가운데: 발주서 품목
+# 오른쪽: 발주서 품목
 ORDER_COLUMNS = [
     Column("date", "발주일", 90, "center", lambda r: r.order_date.isoformat(), lambda r: r.order_date),
     Column("part", "품명", 170, "w", lambda r: r.part_number, lambda r: r.part_number),
@@ -344,8 +344,8 @@ class PriceDbApp:
         setup.columnconfigure(1, weight=1)
 
         rows = [
-            ("자재일보 폴더", self.folder_var, self.choose_folder),
             ("물품구매품의서 폴더", self.request_folder_var, self.choose_request_folder),
+            ("자재일보 폴더", self.folder_var, self.choose_folder),
             ("발주서 폴더", self.order_folder_var, self.choose_order_folder),
             ("단가 DB 파일", self.db_var, self.choose_db),
         ]
@@ -379,7 +379,7 @@ class PriceDbApp:
         ttk.Label(bar, text="  (# = 아무 글자 하나, 정확히 맞는 부품이 없으면 일부만 맞는 부품을 찾음, "
                             "열 제목을 누르면 정렬, 줄을 더블 클릭하면 원본 엑셀 열기)", foreground="gray").pack(side="left")
 
-        # 나란히 세 검색 결과 창: 왼쪽 물품구매품의서, 가운데 발주서, 오른쪽 자재일보
+        # 나란히 세 검색 결과 창: 왼쪽 물품구매품의서, 가운데 자재일보, 오른쪽 발주서
         # (창 사이 경계선을 끌어서 폭을 바꿀 수 있다)
         panes = ttk.PanedWindow(lookup, orient="horizontal")
         panes.pack(fill="both", expand=True, **pad)
@@ -411,7 +411,7 @@ class PriceDbApp:
     @property
     def result_tables(self) -> list[ResultTable]:
         """화면 왼쪽부터의 결과 창."""
-        return [self.request_table, self.order_table, self.daily_table]
+        return [self.request_table, self.daily_table, self.order_table]
 
     # ---- 설정 ----
 
@@ -462,7 +462,7 @@ class PriceDbApp:
         if self.busy:
             return False
         jobs = []
-        for name, var in (("자재일보", self.folder_var), ("물품구매품의서", self.request_folder_var),
+        for name, var in (("물품구매품의서", self.request_folder_var), ("자재일보", self.folder_var),
                           ("발주서", self.order_folder_var)):
             folder = var.get().strip()
             if folder:
@@ -646,8 +646,8 @@ class PriceDbApp:
             daily, request, order = db.stats(), db.request_stats(), db.order_stats()
             rate_count, _first, rate_last = db.rate_stats()
         rates = f"환율 {rate_last}까지" if rate_count else "환율 없음"
-        self.status_var.set(f"물품구매품의서: {stats_text(request)}  |  발주서: {stats_text(order)}"
-                            f"  |  자재일보: {stats_text(daily)}  |  {rates}")
+        self.status_var.set(f"물품구매품의서: {stats_text(request)}  |  자재일보: {stats_text(daily)}"
+                            f"  |  발주서: {stats_text(order)}  |  {rates}")
 
     def _set_log(self, text: str) -> None:
         self.log.configure(state="normal")
