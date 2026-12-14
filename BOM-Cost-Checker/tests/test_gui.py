@@ -45,39 +45,91 @@ def wait_update(app, timeout=10):
 
 
 @pytest.fixture
-def ready_app(app, report_folder, request_folder, tmp_path):
+def ready_app(app, report_folder, request_folder, order_folder, tmp_path):
     app.folder_var.set(str(report_folder))
     app.request_folder_var.set(str(request_folder))
+    app.order_folder_var.set(str(order_folder))
     app.db_var.set(str(tmp_path / "prices.db"))
     assert app.start_update()
     wait_update(app)
     return app
 
 
-def test_update_both_folders(ready_app):
+def test_update_all_folders(ready_app):
     app = ready_app
     assert app.last_error is None
     assert app.last_summaries["자재일보"].added_files == 3
     assert app.last_summaries["물품구매품의서"].added_files == 3
+    assert app.last_summaries["발주서"].added_files == 2
     log = app.log.get("1.0", "end")
     assert "[자재일보] 새 파일 3개" in log and "[물품구매품의서] 새 파일 3개" in log
-    assert "외화 단가 원화로 바꿈 1개" in log
+    assert "[발주서] 새 파일 2개" in log
+    assert "외화 단가 원화로 바꿈 1개" in log and "외화 단가 원화로 바꿈 2개" in log
     assert "[환율]" in log and "까지 저장됨" in log
     assert "환율" in app.status_var.get() and "까지" in app.status_var.get()
     status = app.status_var.get()
     assert "자재일보: 파일 3개, 6줄" in status and "물품구매품의서: 파일 3개, 4줄" in status
+    assert "발주서: 파일 2개, 4줄" in status
+    # 상태 줄도 화면 순서(품의서, 발주서, 자재일보)대로
+    assert status.index("물품구매품의서") < status.index("발주서") < status.index("자재일보")
 
 
-def test_lookup_fills_left_and_right(ready_app):
+def test_result_panes_order(ready_app):
+    """결과창: 왼쪽 물품구매품의서, 가운데 발주서, 오른쪽 자재일보."""
+    app = ready_app
+    titles = [table.frame.cget("text") for table in app.result_tables]
+    assert titles == ["물품구매품의서 (구매 품의)", "발주서 (발주 품목)", "자재일보 (입고 기록)"]
+    panes = app.request_table.frame.master
+    assert [str(p) for p in panes.panes()] == [str(t.frame) for t in app.result_tables]
+
+
+def test_lookup_fills_order_pane(ready_app):
+    app = ready_app
+    app.part_var.set("STM32F207VGT6")
+    app.lookup()
+    # 발주서의 '5.1$'는 발주일(2026-10-15, 목) 환율 1,000.15로 원화로 바꿈
+    assert app.order_table.column_values("date") == ["2026-10-15"]
+    assert app.order_table.column_values("price") == ["5,100.76"]
+    assert app.order_table.column_values("foreign") == ["5.1 USD × 1,000.15 (2026-10-15)"]
+    assert app.order_table.column_values("vendor") == ["가짜유통"]
+    assert app.order_table.column_values("order_no") == ["PO-20261015"]
+    assert "최근 단가: 5,100.76원" in app.order_table.summary_var.get()
+    assert "발주 기록 1건" in app.order_table.summary_var.get()
+
+    app.part_var.set("CL10B104KB8NNNC")  # 세 창 모두에 나온다
+    app.lookup()
+    assert app.request_table.column_values("date") == ["2026-11-16", "2013-05-21"]
+    assert app.order_table.column_values("date") == ["2026-10-15"]
+    assert app.daily_table.column_values("date") == ["2025-01-09", "2023-01-04", "2021-01-04"]
+
+    app.part_var.set("TLC555CDR")
+    app.lookup()
+    assert app.order_table.column_values("price") == ["300"]
+    assert app.order_table.column_values("vendor") == ["가짜부품"]
+
+
+def test_open_source_from_order_pane(ready_app, order_folder):
+    app = ready_app
+    app.part_var.set("TLC555CDR")
+    app.lookup()
+    app.order_table.open_item("0")
+    assert app.opened == [order_folder / "DCDC발주서-가짜회사.xlsx"]
+    app.order_folder_var.set("")  # 화면 폴더가 비면 DB 갱신 때 읽은 폴더에서 찾는다
+    app.order_table.table.selection_set("0")
+    app.order_table.open_selected()
+    assert app.opened[-1] == order_folder / "DCDC발주서-가짜회사.xlsx"
+
+
+def test_lookup_fills_daily_and_request(ready_app):
     app = ready_app
     app.part_var.set("cl10b104kb8nnnc")
     app.lookup()
-    # 왼쪽: 자재일보
+    # 오른쪽: 자재일보
     assert app.daily_table.column_values("date") == ["2025-01-09", "2023-01-04", "2021-01-04"]
     assert "최근 단가: 3.1원" in app.daily_table.summary_var.get()
     first = app.daily_table.table.get_children()[0]
     assert app.daily_table.table.item(first, "tags") == ("issue",)  # 단가 없음은 빨간색
-    # 오른쪽: 물품구매품의서
+    # 왼쪽: 물품구매품의서
     assert app.request_table.column_values("date") == ["2026-11-16", "2013-05-21"]
     assert app.request_table.column_values("distributor") == ["셀파세미컴", "엘텍"]
     assert app.request_table.column_values("project") == ["Cosmos", "준비오지"]
@@ -117,7 +169,7 @@ def test_sort_each_side_separately(ready_app):
     app.daily_table.sort_by("price")  # 단가가 없는 행은 맨 아래
     assert app.daily_table.column_values("price") == ["2.8", "3.1", ""]
 
-    # 오른쪽 정렬은 왼쪽과 따로
+    # 품의서 창 정렬은 자재일보 창과 따로
     app.request_table.sort_by("price")
     assert app.request_table.column_values("price") == ["3", "3.5"]
     assert app.request_table.table.heading("price", "text") == "Unit Price(원) ▲"
@@ -148,13 +200,14 @@ def test_offline_rate_message(root, request_folder, tmp_path):
     assert app.request_table.column_values("foreign") == ["4.5 USD (환율 없음)"]
 
 
-def test_settings_are_remembered(root, report_folder, request_folder, tmp_path, fake_rates):
+def test_settings_are_remembered(root, report_folder, request_folder, order_folder, tmp_path, fake_rates):
     from bomcost.gui import PriceDbApp
 
     settings = tmp_path / "settings.json"
     app = PriceDbApp(root, settings_file=settings, rate_fetcher=fake_rates, series_fetcher=fake_rates.series)
     app.folder_var.set(str(report_folder))
     app.request_folder_var.set(str(request_folder))
+    app.order_folder_var.set(str(order_folder))
     app.db_var.set(str(tmp_path / "prices.db"))
     assert app.start_update()
     wait_update(app)
@@ -162,6 +215,7 @@ def test_settings_are_remembered(root, report_folder, request_folder, tmp_path, 
     again = PriceDbApp(tk.Toplevel(root), settings_file=settings)
     assert again.folder_var.get() == str(report_folder)
     assert again.request_folder_var.get() == str(request_folder)
+    assert again.order_folder_var.get() == str(order_folder)
     assert again.db_var.get() == str(tmp_path / "prices.db")
 
 
@@ -173,9 +227,17 @@ def test_update_with_only_request_folder(app, request_folder, tmp_path):
     assert list(app.last_summaries) == ["물품구매품의서"]
 
 
+def test_update_with_only_order_folder(app, order_folder, tmp_path):
+    app.order_folder_var.set(str(order_folder))
+    app.db_var.set(str(tmp_path / "prices.db"))
+    assert app.start_update()
+    wait_update(app)
+    assert list(app.last_summaries) == ["발주서"]
+
+
 def test_update_needs_folder(app):
     assert not app.start_update()
-    assert "폴더를 먼저" in app.log.get("1.0", "end")
+    assert "먼저 골라주세요" in app.log.get("1.0", "end")
 
 
 def test_lookup_without_db(app, tmp_path):
@@ -184,6 +246,7 @@ def test_lookup_without_db(app, tmp_path):
     app.lookup()
     assert "DB 갱신" in app.daily_table.summary_var.get()
     assert "DB 갱신" in app.request_table.summary_var.get()
+    assert "DB 갱신" in app.order_table.summary_var.get()
 
 
 def test_format_price():
@@ -225,7 +288,7 @@ def test_open_source_file_from_each_side(ready_app, report_folder, request_folde
     app.daily_table.open_selected()  # Enter 키
     assert app.opened[-1] == report_folder / "2023" / "자재일보 - 230104.xlsx"
 
-    app.request_table.open_item("1")  # 오른쪽 둘째 줄 = 2013 품의서
+    app.request_table.open_item("1")  # 품의서 창 둘째 줄 = 2013 품의서
     assert app.opened[-1] == request_folder / "물품구매품의서_130520_준비오지_100SET.xlsx"
     assert app.opened[-1].is_file()
 

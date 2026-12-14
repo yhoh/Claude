@@ -165,3 +165,66 @@ def request_folder(tmp_path) -> Path:
         ("CL10B104KB8NNNC", "SAMSUNG", "셀파세미컴", "1608 100nF", "Cosmos", 3.5, 8000),
     ], extra_sheet_first=True)
     return root
+
+
+USD_FORMAT = '_-[$$-409]* #,##0.00_ ;_-[$$-409]* \\-#,##0.00\\ ;_-[$$-409]* "-"??_ ;_-@_ '
+KRW_FORMAT = '_-"₩"* #,##0_-;\\-"₩"* #,##0_-;_-"₩"* "-"_-;_-@_-'
+
+
+def make_purchase_order(path: Path, date_value, items: list[tuple], *, vendor="가짜유통", order_no=None,
+                        amount_header="금    액($)", first_row=19, recipient=None) -> Path:
+    """실제 발주서('발주서양식' 시트)와 같은 형식의 가짜 파일.
+
+    items: (품명, 단가, 수량[, 단가 셀 서식]) 튜플 목록. 서식을 안 주면 원화 서식.
+    date_value: '일자' 칸 값 (datetime 또는 '2011.11.11' 같은 글자, None이면 비움).
+    """
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "발주서양식"
+    ws["C3"] = "발  주  서"
+    ws.merge_cells("C3:M5")
+    ws["C7"] = recipient or vendor
+    ws["F7"] = "귀중"
+    ws["C9"], ws["E9"] = "일자", date_value
+    row = 10
+    if order_no:
+        ws[f"C{row}"], ws[f"E{row}"] = "발주번호", order_no
+        row += 1
+    ws[f"C{row}"], ws[f"E{row}"] = "고객사", vendor
+    ws["I11"], ws["J11"] = "상호", "㈜가짜회사"
+    ws["C18"], ws["D18"] = "No", "              품           명"
+    ws["J18"], ws["K18"], ws["M18"] = "단   가", "Q'ty", amount_header
+    for no, item in enumerate(items, start=1):
+        name, price, qty, *rest = item
+        r = first_row + no - 1
+        ws.merge_cells(f"D{r}:G{r}")
+        ws.merge_cells(f"I{r}:J{r}")  # 단가는 병합 셀의 첫 칸(I)에 들어 있다
+        ws[f"C{r}"], ws[f"D{r}"], ws[f"I{r}"], ws[f"K{r}"] = no, name, price, qty
+        ws[f"I{r}"].number_format = rest[0] if rest else KRW_FORMAT
+        if isinstance(price, (int, float)) and qty:
+            ws[f"M{r}"] = price * qty
+    ws["C24"], ws["C25"], ws["C26"] = "합      계", "Discount", "합계(VAT별도)"
+    ws["C28"], ws["D29"], ws["F29"] = "기타정보", "납기일", "26년12월 이내 입고 희망합니다"
+    wb.create_sheet("Sheet1")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(path)
+    return path
+
+
+@pytest.fixture
+def order_folder(tmp_path) -> Path:
+    """발주서 폴더 (하위 폴더 없이 파일만 있다)."""
+    from datetime import datetime
+
+    root = tmp_path / "발주서"
+    # 옛 양식: 일자가 글자, 발주번호 없음, 품목이 20행부터
+    make_purchase_order(root / "DCDC발주서-가짜회사.xlsx", "2011.11.11", [
+        ("TLC555CDR", 300, 2000),
+    ], vendor="가짜부품", amount_header="금    액(￦)", first_row=20)
+    # 새 양식: 달러와 원화가 섞여 있다
+    make_purchase_order(root / "3종 발주서_20261016.xlsx", datetime(2026, 10, 15), [
+        ("CL10B104KB8NNNC", 0.0035, 10000, USD_FORMAT),
+        ("ECMS1V0704-700-R", 410, 1500),
+        ("STM32F207VGT6", "5.1$", 300),
+    ], order_no="PO-20261015")
+    return root

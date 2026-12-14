@@ -315,3 +315,76 @@ def test_source_folder_is_remembered(tmp_path, report_folder, request_folder, fa
         db.update_requests_from_folder(request_folder)
         assert db.source_folder("daily") == str(report_folder.resolve())
         assert db.source_folder("request") == str(request_folder.resolve())
+
+
+def test_purchase_orders(tmp_path, report_folder, request_folder, order_folder):
+    rates = FakeRates({"USD": 1400.0})
+    with PriceDb(tmp_path / "p.db", rate_fetcher=rates) as db:
+        db.update_from_folder(report_folder)
+        db.update_requests_from_folder(request_folder)
+        summary = db.update_orders_from_folder(order_folder)
+        assert (summary.added_files, summary.added_records, summary.failed) == (2, 4, [])
+        # 달러 단가 2개는 발주 날짜(2026-10-15) 환율로 원화로 바꾼다
+        assert (summary.converted_prices, summary.pending_prices) == (2, 0)
+        assert rates.calls[-1] == ("USD", date(2026, 10, 15))
+
+        usd = db.find_orders("STM32F207VGT6")[0]
+        assert (usd.price_text, usd.currency, usd.foreign_price) == ("5.1$", "USD", 5.1)
+        assert (usd.unit_price, usd.exchange_rate, usd.rate_date) == (7140.0, 1400.0, date(2026, 10, 15))
+        assert usd.issues == [] and usd.usable
+        assert (usd.vendor, usd.order_no, usd.source_path) == ("가짜유통", "PO-20261015", "3종 발주서_20261016.xlsx")
+
+        krw = db.latest_order_price("TLC555CDR")
+        assert (krw.order_date, krw.unit_price, krw.vendor, krw.currency) == (
+            date(2011, 11, 11), 300, "가짜부품", None)
+        assert db.latest_order_price("cl10b104kb8nnnc").unit_price == pytest.approx(4.9)
+
+        # 세 자료는 서로 섞이지 않는다
+        stats = db.order_stats()
+        assert (stats.file_count, stats.record_count, stats.part_count) == (2, 4, 4)
+        assert (stats.first_date, stats.last_date) == (date(2011, 11, 11), date(2026, 10, 15))
+        assert db.stats().record_count == 6 and db.request_stats().record_count == 4
+        assert db.source_folder("order") == str(order_folder.resolve())
+
+        again = db.update_orders_from_folder(order_folder)
+        assert (again.unchanged_files, again.added_records) == (2, 0)
+
+
+def test_order_search_contains_looks_in_item_name(tmp_path):
+    from tests.conftest import make_purchase_order
+
+    folder = tmp_path / "orders"
+    make_purchase_order(folder / "a.xlsx", "2013.10.22", [("아답타 24V/5A (AD-2405)", 15000, 500)])
+    with PriceDb(tmp_path / "p.db", rate_fetcher=FakeRates()) as db:
+        db.update_orders_from_folder(folder)
+        assert db.find_orders("아답타24v/5a")[0].description == "AD-2405"
+        assert db.find_orders("AD-2405") == []
+        assert [r.part_number for r in db.find_orders("ad-2405", contains=True)] == ["아답타 24V/5A"]
+
+
+def test_order_foreign_price_offline_then_converted(tmp_path, order_folder):
+    with PriceDb(tmp_path / "p.db", rate_fetcher=FakeRates(offline=True)) as db:
+        summary = db.update_orders_from_folder(order_folder)
+        assert summary.pending_prices == 2 and "인터넷" in summary.rate_error
+        assert db.latest_order_price("STM32F207VGT6") is None
+    with PriceDb(tmp_path / "p.db", rate_fetcher=FakeRates({"USD": 1000.0})) as db:
+        summary = db.update_orders_from_folder(order_folder)
+        assert (summary.unchanged_files, summary.converted_prices) == (2, 2)
+        assert db.latest_order_price("STM32F207VGT6").unit_price == 5100.0
+
+
+def test_request_file_in_order_folder_is_reported(db, request_folder):
+    summary = db.update_orders_from_folder(request_folder)
+    assert len(summary.failed) == 3 and "품명" in summary.failed[0][1]
+
+
+def test_old_db_without_order_tables(tmp_path, order_folder):
+    """발주서 기능 전에 만든 DB 파일에도 발주서 테이블이 생긴다."""
+    import sqlite3
+
+    path = tmp_path / "old.db"
+    with PriceDb(path, rate_fetcher=FakeRates()) as db:
+        db.conn.executescript("DROP TABLE order_items; DROP TABLE order_files;")
+    with PriceDb(path, rate_fetcher=FakeRates()) as db:
+        assert db.update_orders_from_folder(order_folder).added_files == 2
+    assert sqlite3.connect(path).execute("SELECT value FROM meta WHERE key='schema_version'").fetchone() == ("4",)
