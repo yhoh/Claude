@@ -139,6 +139,29 @@ def test_format_currency(fmt, expected):
 
 
 def test_split_item_name():
-    assert split_item_name("CXC3X120000CHVRC00 (12M X-TAL)") == ("CXC3X120000CHVRC00", "12M X-TAL")
+    assert split_item_name("XTAL-12M-TEST (12M X-TAL)") == ("XTAL-12M-TEST", "12M X-TAL")
     assert split_item_name("HEATSINK (40x60) 압출") == ("HEATSINK (40x60) 압출", None)
     assert split_item_name("ABC") == ("ABC", None)
+
+
+def test_two_digit_year_and_price_outside_price_column(tmp_path):
+    """'12.07.06' 일자, 단가가 단가 병합 칸이 아닌 왼쪽 칸에 '1,234'처럼 적힌 옛 발주서."""
+    path = make_purchase_order(tmp_path / "MCU 발주서-가짜회사.xlsx", "12.07.06", [
+        ("STM32F103RBT6", None, 960),
+        ("LT1SF38M", 5000, 100, "#,##0"),
+        ("XTAL-12M-TEST (12M X-TAL)", None, 2000),
+    ], vendor="가짜유통", first_row=20)
+    from openpyxl import load_workbook
+
+    wb = load_workbook(path)
+    ws = wb.active
+    ws["H20"] = "1,234"  # 품명과 단가 칸 사이의 다른 칸
+    ws["H22"] = "12M"  # 규격 글자는 단가가 아니다
+    wb.save(path)
+
+    order = read_purchase_order(path)
+    assert order.order_date == date(2012, 7, 6)
+    items = order.items
+    assert [(i.part_number, i.unit_price, i.currency, i.quantity) for i in items] == [
+        ("STM32F103RBT6", 1234, None, 960), ("LT1SF38M", 5000, None, 100), ("XTAL-12M-TEST", None, None, 2000)]
+    assert items[0].issues == [] and items[2].issues == [ISSUE_NO_PRICE]

@@ -46,8 +46,10 @@ STOP_WORDS = ("합계", "discount", "v.a.t", "vat", "기타정보", "total")
 _FORMAT_BRACKET = re.compile(r"\[\$([^\]\-]*)-?([0-9A-Fa-f]*)\]")
 _BRACKET_CURRENCY = {"$": "USD", "US$": "USD", "€": "EUR", "₩": "KRW", "\\": "KRW", "円": "JPY", "元": "CNY"}
 _YEN_LOCALES = {"411": "JPY", "804": "CNY", "404": "CNY"}
-# '2011.11.11', '2017.4.13', '2012,02.06'(오타) 같은 일자 글자
-_DOTTED_DATE = re.compile(r"(20\d{2})\s*[-./,]\s*(\d{1,2})\s*[-./,]\s*(\d{1,2})")
+# '2011.11.11', '2017.4.13', '2012,02.06'(오타), '12.07.06'(연도 두 자리) 같은 일자 글자
+_DOTTED_DATE = re.compile(r"(?<!\d)((?:20)?\d{2})\s*[-./,]\s*(\d{1,2})\s*[-./,]\s*(\d{1,2})(?!\d)")
+# 단가 칸 밖에 적힌 단가로 인정하는 값: 숫자 셀이나 '2,784' 같은 숫자 글자 (규격 '12M' 같은 글자는 아님)
+_PLAIN_NUMBER = re.compile(r"^\s*\d[\d,]*(?:\.\d+)?\s*$")
 # 셀에 섞여 있는 폭 없는 공백 (예: '24G-61YGD\u200b2NL')
 _ZERO_WIDTH = re.compile("[\u200b-\u200d\u2060\ufeff]")
 # 품명 끝의 괄호 설명: 'G2825BB2C (GPS 모듈)' → 부품번호 'G2825BB2C', 설명 'GPS 모듈'
@@ -286,6 +288,8 @@ def _read_items(rows, header_index, order_date, vendor, order_no) -> list[OrderI
     fallback = header_currency(header[amount_col][0]) if amount_col is not None else None
     # 단가 값은 헤더 칸이나 그 왼쪽 칸(병합 셀의 첫 칸)에 있다. 품명·수량 칸은 넘지 않는다.
     price_cols = [c for c in (price_col, price_col - 1, price_col + 1) if name_col < c < qty_col]
+    # 단가가 병합 칸 밖(품명과 수량 사이의 다른 칸)에 적힌 발주서도 있다. 그런 칸은 숫자일 때만 단가로 본다.
+    other_cols = [c for c in range(qty_col - 1, name_col, -1) if c not in price_cols]
 
     def cell(row, col):
         return row[col] if col is not None and col < len(row) else (None, None)
@@ -300,6 +304,9 @@ def _read_items(rows, header_index, order_date, vendor, order_no) -> list[OrderI
             continue
         price_value, price_format = next(
             (cell(row, c) for c in price_cols if cell(row, c)[0] not in (None, "")), (None, None))
+        if price_value is None:
+            price_value, price_format = next(
+                (cell(row, c) for c in other_cols if _is_number(cell(row, c)[0])), (None, None))
         unit_price, price_text, currency = read_price(price_value, price_format, fallback)
         quantity, _t, _c = parse_price(cell(row, qty_col)[0])
         amount, _t, _c = parse_price(cell(row, amount_col)[0]) if amount_col is not None else (None, None, None)
@@ -322,6 +329,14 @@ def _read_items(rows, header_index, order_date, vendor, order_no) -> list[OrderI
         item.issues = check_item(item)
         items.append(item)
     return items
+
+
+def _is_number(value) -> bool:
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, (int, float)):
+        return True
+    return isinstance(value, str) and bool(_PLAIN_NUMBER.match(value))
 
 
 def check_item(item: OrderItem) -> list[str]:
