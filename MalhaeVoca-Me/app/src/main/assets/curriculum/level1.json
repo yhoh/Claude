@@ -1,0 +1,1635 @@
+{
+ "level": 1,
+ "title": "완전 기초",
+ "units": [
+  {
+   "unit": 1,
+   "title": "Hello, nice to meet you",
+   "grammar": {
+    "pattern": "Hello. I'm ~. / My name is ~.",
+    "explainKo": "처음 만났을 때 인사하고 이름을 말하는 표현입니다. I'm은 I am을 줄인 말이에요.",
+    "examples": [
+     {
+      "en": "Hello, I'm Tom.",
+      "ko": "안녕하세요, 저는 톰이에요."
+     },
+     {
+      "en": "My name is Mina.",
+      "ko": "제 이름은 미나예요."
+     },
+     {
+      "en": "Nice to meet you.",
+      "ko": "만나서 반가워요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "My name is Mina.",
+      "wrong": "My name are Mina.",
+      "ko": "제 이름은 미나예요."
+     },
+     {
+      "right": "Nice to meet you.",
+      "wrong": "Nice to meets you.",
+      "ko": "만나서 반가워요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0001",
+     "en": "hello",
+     "ko": "안녕하세요",
+     "pos": "interjection",
+     "sentence": {
+      "en": "Hello, I'm Mina.",
+      "ko": "안녕하세요, 저는 미나예요."
+     }
+    },
+    {
+     "id": "w0002",
+     "en": "name",
+     "ko": "이름",
+     "pos": "noun",
+     "sentence": {
+      "en": "My name is Tom.",
+      "ko": "제 이름은 톰이에요."
+     }
+    },
+    {
+     "id": "w0003",
+     "en": "nice",
+     "ko": "좋은, 반가운",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Nice to meet you.",
+      "ko": "만나서 반가워요."
+     }
+    },
+    {
+     "id": "w0004",
+     "en": "meet",
+     "ko": "만나다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Nice to meet you, too.",
+      "ko": "저도 만나서 반가워요."
+     }
+    },
+    {
+     "id": "w0005",
+     "en": "good",
+     "ko": "좋은",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Good morning!",
+      "ko": "좋은 아침이에요!"
+     }
+    },
+    {
+     "id": "w0006",
+     "en": "morning",
+     "ko": "아침",
+     "pos": "noun",
+     "sentence": {
+      "en": "Good morning, Tom.",
+      "ko": "좋은 아침이에요, 톰."
+     }
+    },
+    {
+     "id": "w0007",
+     "en": "night",
+     "ko": "밤",
+     "pos": "noun",
+     "sentence": {
+      "en": "Good night, Mina.",
+      "ko": "잘 자요, 미나."
+     }
+    },
+    {
+     "id": "w0008",
+     "en": "thank",
+     "ko": "고마워하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Thank you.",
+      "ko": "고마워요."
+     }
+    },
+    {
+     "id": "w0009",
+     "en": "bye",
+     "ko": "잘 가요 (헤어질 때 인사)",
+     "pos": "interjection",
+     "sentence": {
+      "en": "Bye, Tom.",
+      "ko": "잘 가요, 톰."
+     }
+    },
+    {
+     "id": "w0010",
+     "en": "see",
+     "ko": "보다, 만나다",
+     "pos": "verb",
+     "sentence": {
+      "en": "See you, Mina.",
+      "ko": "또 봐요, 미나."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Hello, I'm Tom.",
+     "ko": "안녕하세요, 저는 톰이에요."
+    },
+    {
+     "speaker": "B",
+     "en": "Hi, Tom. My name is Mina.",
+     "ko": "안녕하세요, 톰. 제 이름은 미나예요."
+    },
+    {
+     "speaker": "A",
+     "en": "Nice to meet you, Mina.",
+     "ko": "만나서 반가워요, 미나."
+    },
+    {
+     "speaker": "B",
+     "en": "Nice to meet you, too.",
+     "ko": "저도 만나서 반가워요."
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "I am a student",
+   "grammar": {
+    "pattern": "I am ~. (I'm ~.)",
+    "explainKo": "'나는 ~이다, 나는 ~하다'라고 말할 때 I am 뒤에 직업이나 기분, 상태를 붙입니다.",
+    "examples": [
+     {
+      "en": "I am a student.",
+      "ko": "저는 학생이에요."
+     },
+     {
+      "en": "I'm happy.",
+      "ko": "저는 행복해요."
+     },
+     {
+      "en": "I am at home.",
+      "ko": "저는 집에 있어요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "I am a student.",
+      "wrong": "I is a student.",
+      "ko": "저는 학생이에요."
+     },
+     {
+      "right": "I am tired.",
+      "wrong": "I are tired.",
+      "ko": "저는 피곤해요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0011",
+     "en": "student",
+     "ko": "학생",
+     "pos": "noun",
+     "sentence": {
+      "en": "I am a student.",
+      "ko": "저는 학생이에요."
+     }
+    },
+    {
+     "id": "w0012",
+     "en": "teacher",
+     "ko": "선생님",
+     "pos": "noun",
+     "sentence": {
+      "en": "I am a teacher.",
+      "ko": "저는 선생님이에요."
+     }
+    },
+    {
+     "id": "w0013",
+     "en": "happy",
+     "ko": "행복한, 기쁜",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I am happy.",
+      "ko": "저는 행복해요."
+     }
+    },
+    {
+     "id": "w0014",
+     "en": "tired",
+     "ko": "피곤한",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I am tired.",
+      "ko": "저는 피곤해요."
+     }
+    },
+    {
+     "id": "w0015",
+     "en": "hungry",
+     "ko": "배고픈",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I am hungry.",
+      "ko": "저는 배고파요."
+     }
+    },
+    {
+     "id": "w0016",
+     "en": "busy",
+     "ko": "바쁜",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I'm busy.",
+      "ko": "저는 바빠요."
+     }
+    },
+    {
+     "id": "w0017",
+     "en": "Korean",
+     "ko": "한국인, 한국의",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I am Korean.",
+      "ko": "저는 한국인이에요."
+     }
+    },
+    {
+     "id": "w0018",
+     "en": "home",
+     "ko": "집",
+     "pos": "noun",
+     "sentence": {
+      "en": "I am at home.",
+      "ko": "저는 집에 있어요."
+     }
+    },
+    {
+     "id": "w0019",
+     "en": "fine",
+     "ko": "괜찮은, 좋은",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I'm fine, thank you.",
+      "ko": "저는 괜찮아요, 고마워요."
+     }
+    },
+    {
+     "id": "w0020",
+     "en": "sorry",
+     "ko": "미안한",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I'm sorry.",
+      "ko": "미안해요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Hi, I'm Mina. I'm a student.",
+     "ko": "안녕하세요, 저는 미나예요. 저는 학생이에요."
+    },
+    {
+     "speaker": "B",
+     "en": "I'm Tom. I'm a teacher.",
+     "ko": "저는 톰이에요. 저는 선생님이에요."
+    },
+    {
+     "speaker": "A",
+     "en": "I'm hungry.",
+     "ko": "저는 배고파요."
+    },
+    {
+     "speaker": "B",
+     "en": "I'm hungry, too.",
+     "ko": "저도 배고파요."
+    }
+   ]
+  },
+  {
+   "unit": 3,
+   "title": "You are my friend",
+   "grammar": {
+    "pattern": "You are ~. / He is ~. / She is ~.",
+    "explainKo": "상대방은 you, 남자 한 명은 he, 여자 한 명은 she라고 합니다. you 뒤에는 are, he와 she 뒤에는 is를 씁니다.",
+    "examples": [
+     {
+      "en": "You are my friend.",
+      "ko": "너는 내 친구야."
+     },
+     {
+      "en": "He is tall.",
+      "ko": "그는 키가 커요."
+     },
+     {
+      "en": "She is smart.",
+      "ko": "그녀는 똑똑해요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "You are kind.",
+      "wrong": "You is kind.",
+      "ko": "당신은 친절해요."
+     },
+     {
+      "right": "She is my sister.",
+      "wrong": "She are my sister.",
+      "ko": "그녀는 내 여동생이에요."
+     },
+     {
+      "right": "He is a doctor.",
+      "wrong": "He am a doctor.",
+      "ko": "그는 의사예요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0021",
+     "en": "friend",
+     "ko": "친구",
+     "pos": "noun",
+     "sentence": {
+      "en": "You are my friend.",
+      "ko": "너는 내 친구야."
+     }
+    },
+    {
+     "id": "w0022",
+     "en": "kind",
+     "ko": "친절한",
+     "pos": "adjective",
+     "sentence": {
+      "en": "You are kind.",
+      "ko": "당신은 친절해요."
+     }
+    },
+    {
+     "id": "w0023",
+     "en": "tall",
+     "ko": "키가 큰",
+     "pos": "adjective",
+     "sentence": {
+      "en": "He is tall.",
+      "ko": "그는 키가 커요."
+     }
+    },
+    {
+     "id": "w0024",
+     "en": "smart",
+     "ko": "똑똑한",
+     "pos": "adjective",
+     "sentence": {
+      "en": "She is smart.",
+      "ko": "그녀는 똑똑해요."
+     }
+    },
+    {
+     "id": "w0025",
+     "en": "doctor",
+     "ko": "의사",
+     "pos": "noun",
+     "sentence": {
+      "en": "He is a doctor.",
+      "ko": "그는 의사예요."
+     }
+    },
+    {
+     "id": "w0026",
+     "en": "brother",
+     "ko": "형, 오빠, 남동생",
+     "pos": "noun",
+     "sentence": {
+      "en": "He is my brother.",
+      "ko": "그는 우리 형이에요."
+     }
+    },
+    {
+     "id": "w0027",
+     "en": "sister",
+     "ko": "언니, 누나, 여동생",
+     "pos": "noun",
+     "sentence": {
+      "en": "She is my sister.",
+      "ko": "그녀는 우리 언니예요."
+     }
+    },
+    {
+     "id": "w0028",
+     "en": "late",
+     "ko": "늦은",
+     "pos": "adjective",
+     "sentence": {
+      "en": "You are late.",
+      "ko": "너 늦었어."
+     }
+    },
+    {
+     "id": "w0029",
+     "en": "right",
+     "ko": "맞는, 옳은",
+     "pos": "adjective",
+     "sentence": {
+      "en": "You are right.",
+      "ko": "네 말이 맞아."
+     }
+    },
+    {
+     "id": "w0030",
+     "en": "beautiful",
+     "ko": "아름다운",
+     "pos": "adjective",
+     "sentence": {
+      "en": "She is beautiful.",
+      "ko": "그녀는 아름다워요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "You are late, Tom.",
+     "ko": "늦었네, 톰."
+    },
+    {
+     "speaker": "B",
+     "en": "I'm sorry, Mina.",
+     "ko": "미안해, 미나."
+    },
+    {
+     "speaker": "A",
+     "en": "It's OK.",
+     "ko": "괜찮아."
+    },
+    {
+     "speaker": "B",
+     "en": "You are kind.",
+     "ko": "너는 친절하구나."
+    }
+   ]
+  },
+  {
+   "unit": 4,
+   "title": "This is my family",
+   "grammar": {
+    "pattern": "This is ~. / That is ~.",
+    "explainKo": "가까이 있는 사람이나 물건은 this, 멀리 있는 것은 that으로 가리킵니다. 뒤에는 is를 씁니다.",
+    "examples": [
+     {
+      "en": "This is my mother.",
+      "ko": "이분은 우리 엄마예요."
+     },
+     {
+      "en": "That is my father.",
+      "ko": "저분은 우리 아빠예요."
+     },
+     {
+      "en": "This is a cat.",
+      "ko": "이것은 고양이예요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "This is my book.",
+      "wrong": "This are my book.",
+      "ko": "이것은 내 책이에요."
+     },
+     {
+      "right": "That is my phone.",
+      "wrong": "That am my phone.",
+      "ko": "저것은 내 전화기예요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0031",
+     "en": "family",
+     "ko": "가족",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is my family.",
+      "ko": "이쪽은 우리 가족이에요."
+     }
+    },
+    {
+     "id": "w0032",
+     "en": "mother",
+     "ko": "어머니, 엄마",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is my mother.",
+      "ko": "이분은 우리 엄마예요."
+     }
+    },
+    {
+     "id": "w0033",
+     "en": "father",
+     "ko": "아버지, 아빠",
+     "pos": "noun",
+     "sentence": {
+      "en": "That is my father.",
+      "ko": "저분은 우리 아빠예요."
+     }
+    },
+    {
+     "id": "w0034",
+     "en": "house",
+     "ko": "집",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is my house.",
+      "ko": "이것은 우리 집이에요."
+     }
+    },
+    {
+     "id": "w0035",
+     "en": "car",
+     "ko": "자동차",
+     "pos": "noun",
+     "sentence": {
+      "en": "That is a car.",
+      "ko": "저것은 자동차예요."
+     }
+    },
+    {
+     "id": "w0036",
+     "en": "book",
+     "ko": "책",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is my book.",
+      "ko": "이것은 내 책이에요."
+     }
+    },
+    {
+     "id": "w0037",
+     "en": "phone",
+     "ko": "전화기, 휴대폰",
+     "pos": "noun",
+     "sentence": {
+      "en": "That is my phone.",
+      "ko": "저것은 내 휴대폰이에요."
+     }
+    },
+    {
+     "id": "w0038",
+     "en": "bag",
+     "ko": "가방",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is your bag.",
+      "ko": "이것은 당신 가방이에요."
+     }
+    },
+    {
+     "id": "w0039",
+     "en": "dog",
+     "ko": "개",
+     "pos": "noun",
+     "sentence": {
+      "en": "That is my dog.",
+      "ko": "저것은 우리 개예요."
+     }
+    },
+    {
+     "id": "w0040",
+     "en": "cat",
+     "ko": "고양이",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is a cat.",
+      "ko": "이것은 고양이예요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "This is my family.",
+     "ko": "이쪽은 우리 가족이야."
+    },
+    {
+     "speaker": "B",
+     "en": "Nice!",
+     "ko": "멋지다!"
+    },
+    {
+     "speaker": "A",
+     "en": "This is my mother, and that is my father.",
+     "ko": "이분은 우리 엄마고, 저분은 우리 아빠야."
+    },
+    {
+     "speaker": "B",
+     "en": "Your family is beautiful.",
+     "ko": "너희 가족 아름답다."
+    }
+   ]
+  },
+  {
+   "unit": 5,
+   "title": "Are you okay?",
+   "grammar": {
+    "pattern": "I am not ~. / Are you ~? / Is it ~?",
+    "explainKo": "아니라고 할 때는 am, are, is 뒤에 not을 붙입니다. 물어볼 때는 am, are, is를 문장 맨 앞으로 보냅니다.",
+    "examples": [
+     {
+      "en": "I am not sick.",
+      "ko": "저는 아프지 않아요."
+     },
+     {
+      "en": "Are you ready?",
+      "ko": "준비됐어요?"
+     },
+     {
+      "en": "Is it cold?",
+      "ko": "추워요?"
+     }
+    ],
+    "fixes": [
+     {
+      "right": "I am not angry.",
+      "wrong": "I not am angry.",
+      "ko": "저는 화나지 않았어요."
+     },
+     {
+      "right": "Are you okay?",
+      "wrong": "You are okay?",
+      "ko": "괜찮아요?"
+     },
+     {
+      "right": "Is Tom here?",
+      "wrong": "Are Tom here?",
+      "ko": "톰 여기 있어요?"
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0041",
+     "en": "sick",
+     "ko": "아픈",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I am not sick.",
+      "ko": "저는 아프지 않아요."
+     }
+    },
+    {
+     "id": "w0042",
+     "en": "ready",
+     "ko": "준비된",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Are you ready?",
+      "ko": "준비됐어요?"
+     }
+    },
+    {
+     "id": "w0043",
+     "en": "sure",
+     "ko": "확실한",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Are you sure?",
+      "ko": "확실해요?"
+     }
+    },
+    {
+     "id": "w0044",
+     "en": "cold",
+     "ko": "추운, 차가운",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Is it cold?",
+      "ko": "추워요?"
+     }
+    },
+    {
+     "id": "w0045",
+     "en": "hot",
+     "ko": "더운, 뜨거운",
+     "pos": "adjective",
+     "sentence": {
+      "en": "It is not hot.",
+      "ko": "덥지 않아요."
+     }
+    },
+    {
+     "id": "w0046",
+     "en": "open",
+     "ko": "열린",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Is it open?",
+      "ko": "열려 있어요?"
+     }
+    },
+    {
+     "id": "w0047",
+     "en": "okay",
+     "ko": "괜찮은",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Are you okay?",
+      "ko": "괜찮아요?"
+     }
+    },
+    {
+     "id": "w0048",
+     "en": "angry",
+     "ko": "화난",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I am not angry.",
+      "ko": "저는 화나지 않았어요."
+     }
+    },
+    {
+     "id": "w0049",
+     "en": "sleepy",
+     "ko": "졸린",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Are you sleepy?",
+      "ko": "졸려요?"
+     }
+    },
+    {
+     "id": "w0050",
+     "en": "here",
+     "ko": "여기에",
+     "pos": "adverb",
+     "sentence": {
+      "en": "Is Tom here?",
+      "ko": "톰 여기 있어요?"
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Are you okay?",
+     "ko": "괜찮아요?"
+    },
+    {
+     "speaker": "B",
+     "en": "No, I'm not. I'm sick.",
+     "ko": "아니요. 저 아파요."
+    },
+    {
+     "speaker": "A",
+     "en": "Are you cold?",
+     "ko": "추워요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Yes, I am.",
+     "ko": "네, 추워요."
+    }
+   ]
+  },
+  {
+   "unit": 6,
+   "title": "Two apples, please",
+   "grammar": {
+    "pattern": "명사 + s / es (여러 개)",
+    "explainKo": "두 개 이상이면 명사 뒤에 s를 붙입니다. s, x, ch, sh로 끝나면 es, 자음+y는 y를 i로 바꾸고 es를 붙입니다. child → children, man → men처럼 모양이 바뀌는 단어도 있어요.",
+    "examples": [
+     {
+      "en": "Two apples, please.",
+      "ko": "사과 두 개 주세요."
+     },
+     {
+      "en": "The boxes are heavy.",
+      "ko": "상자들이 무거워요."
+     },
+     {
+      "en": "The children are happy.",
+      "ko": "아이들이 행복해요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "Three eggs, please.",
+      "wrong": "Three egg, please.",
+      "ko": "달걀 세 개 주세요."
+     },
+     {
+      "right": "The children are happy.",
+      "wrong": "The childs are happy.",
+      "ko": "아이들이 행복해요."
+     },
+     {
+      "right": "The babies are sleepy.",
+      "wrong": "The babys are sleepy.",
+      "ko": "아기들이 졸려요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0051",
+     "en": "apple",
+     "ko": "사과",
+     "pos": "noun",
+     "sentence": {
+      "en": "Two apples, please.",
+      "ko": "사과 두 개 주세요."
+     },
+     "form": "apples"
+    },
+    {
+     "id": "w0052",
+     "en": "egg",
+     "ko": "달걀",
+     "pos": "noun",
+     "sentence": {
+      "en": "Three eggs, please.",
+      "ko": "달걀 세 개 주세요."
+     },
+     "form": "eggs"
+    },
+    {
+     "id": "w0053",
+     "en": "box",
+     "ko": "상자",
+     "pos": "noun",
+     "sentence": {
+      "en": "The boxes are heavy.",
+      "ko": "상자들이 무거워요."
+     },
+     "form": "boxes"
+    },
+    {
+     "id": "w0054",
+     "en": "child",
+     "ko": "아이 (여럿: children)",
+     "pos": "noun",
+     "sentence": {
+      "en": "The children are happy.",
+      "ko": "아이들이 행복해요."
+     },
+     "form": "children"
+    },
+    {
+     "id": "w0055",
+     "en": "man",
+     "ko": "남자 (여럿: men)",
+     "pos": "noun",
+     "sentence": {
+      "en": "The men are tall.",
+      "ko": "남자들은 키가 커요."
+     },
+     "form": "men"
+    },
+    {
+     "id": "w0056",
+     "en": "woman",
+     "ko": "여자 (여럿: women)",
+     "pos": "noun",
+     "sentence": {
+      "en": "The women are kind.",
+      "ko": "여자들은 친절해요."
+     },
+     "form": "women"
+    },
+    {
+     "id": "w0057",
+     "en": "baby",
+     "ko": "아기",
+     "pos": "noun",
+     "sentence": {
+      "en": "The babies are sleepy.",
+      "ko": "아기들이 졸려요."
+     },
+     "form": "babies"
+    },
+    {
+     "id": "w0058",
+     "en": "cup",
+     "ko": "컵, 잔",
+     "pos": "noun",
+     "sentence": {
+      "en": "Two cups, please.",
+      "ko": "두 잔 주세요."
+     },
+     "form": "cups"
+    },
+    {
+     "id": "w0059",
+     "en": "shoe",
+     "ko": "신발",
+     "pos": "noun",
+     "sentence": {
+      "en": "My shoes are new.",
+      "ko": "내 신발은 새것이에요."
+     },
+     "form": "shoes"
+    },
+    {
+     "id": "w0060",
+     "en": "tooth",
+     "ko": "이, 치아 (여럿: teeth)",
+     "pos": "noun",
+     "sentence": {
+      "en": "My teeth are white.",
+      "ko": "내 이는 하얘요."
+     },
+     "form": "teeth"
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Hello. Two apples, please.",
+     "ko": "안녕하세요. 사과 두 개 주세요."
+    },
+    {
+     "speaker": "B",
+     "en": "Here you are.",
+     "ko": "여기 있어요."
+    },
+    {
+     "speaker": "A",
+     "en": "And three eggs, please.",
+     "ko": "그리고 달걀 세 개 주세요."
+    },
+    {
+     "speaker": "B",
+     "en": "OK.",
+     "ko": "네."
+    }
+   ]
+  },
+  {
+   "unit": 7,
+   "title": "Open the window, please",
+   "grammar": {
+    "pattern": "a / an / the",
+    "explainKo": "처음 말하는 하나는 a, 모음 소리(a, e, i, o, u)로 시작하면 an을 씁니다. 서로 알고 있는 것이나 하나뿐인 것(해, 달)은 the를 씁니다.",
+    "examples": [
+     {
+      "en": "This is an orange.",
+      "ko": "이것은 오렌지예요."
+     },
+     {
+      "en": "That is a good idea.",
+      "ko": "좋은 생각이에요."
+     },
+     {
+      "en": "The sun is hot.",
+      "ko": "해가 뜨거워요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "This is an orange.",
+      "wrong": "This is a orange.",
+      "ko": "이것은 오렌지예요."
+     },
+     {
+      "right": "I have an umbrella.",
+      "wrong": "I have a umbrella.",
+      "ko": "저는 우산이 있어요."
+     },
+     {
+      "right": "The moon is beautiful.",
+      "wrong": "A moon is beautiful.",
+      "ko": "달이 아름다워요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0061",
+     "en": "orange",
+     "ko": "오렌지",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is an orange.",
+      "ko": "이것은 오렌지예요."
+     }
+    },
+    {
+     "id": "w0062",
+     "en": "umbrella",
+     "ko": "우산",
+     "pos": "noun",
+     "sentence": {
+      "en": "I have an umbrella.",
+      "ko": "저는 우산이 있어요."
+     }
+    },
+    {
+     "id": "w0063",
+     "en": "idea",
+     "ko": "생각, 아이디어",
+     "pos": "noun",
+     "sentence": {
+      "en": "That is a good idea.",
+      "ko": "좋은 생각이에요."
+     }
+    },
+    {
+     "id": "w0064",
+     "en": "hour",
+     "ko": "한 시간",
+     "pos": "noun",
+     "sentence": {
+      "en": "It is an hour from here.",
+      "ko": "여기서 한 시간 걸려요."
+     }
+    },
+    {
+     "id": "w0065",
+     "en": "desk",
+     "ko": "책상",
+     "pos": "noun",
+     "sentence": {
+      "en": "The book is on the desk.",
+      "ko": "책은 책상 위에 있어요."
+     }
+    },
+    {
+     "id": "w0066",
+     "en": "window",
+     "ko": "창문",
+     "pos": "noun",
+     "sentence": {
+      "en": "Open the window, please.",
+      "ko": "창문 좀 열어 주세요."
+     }
+    },
+    {
+     "id": "w0067",
+     "en": "door",
+     "ko": "문",
+     "pos": "noun",
+     "sentence": {
+      "en": "The door is open.",
+      "ko": "문이 열려 있어요."
+     }
+    },
+    {
+     "id": "w0068",
+     "en": "sun",
+     "ko": "해, 태양",
+     "pos": "noun",
+     "sentence": {
+      "en": "The sun is hot.",
+      "ko": "해가 뜨거워요."
+     }
+    },
+    {
+     "id": "w0069",
+     "en": "moon",
+     "ko": "달",
+     "pos": "noun",
+     "sentence": {
+      "en": "The moon is beautiful.",
+      "ko": "달이 아름다워요."
+     }
+    },
+    {
+     "id": "w0070",
+     "en": "room",
+     "ko": "방",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is my room.",
+      "ko": "여기는 내 방이에요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Is it hot?",
+     "ko": "더워요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Yes. Open the window, please.",
+     "ko": "네. 창문 좀 열어 주세요."
+    },
+    {
+     "speaker": "A",
+     "en": "OK. The door is open, too.",
+     "ko": "알겠어요. 문도 열려 있어요."
+    },
+    {
+     "speaker": "B",
+     "en": "Good idea. Thank you.",
+     "ko": "좋은 생각이에요. 고마워요."
+    }
+   ]
+  },
+  {
+   "unit": 8,
+   "title": "I love my family",
+   "grammar": {
+    "pattern": "I - my - me / he - his - him / she - her - her",
+    "explainKo": "같은 사람이라도 문장에서 하는 일에 따라 모양이 바뀝니다. 주어는 I, he, she, we, they, 소유는 my, his, her, our, their, 목적어는 me, him, her, us, them입니다.",
+    "examples": [
+     {
+      "en": "I like him.",
+      "ko": "나는 그를 좋아해요."
+     },
+     {
+      "en": "Help me, please.",
+      "ko": "저를 도와주세요."
+     },
+     {
+      "en": "Our parents are kind.",
+      "ko": "우리 부모님은 친절하세요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "Help me, please.",
+      "wrong": "Help I, please.",
+      "ko": "저를 도와주세요."
+     },
+     {
+      "right": "I know her.",
+      "wrong": "I know she.",
+      "ko": "나는 그녀를 알아요."
+     },
+     {
+      "right": "His son is tall.",
+      "wrong": "He son is tall.",
+      "ko": "그의 아들은 키가 커요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0071",
+     "en": "love",
+     "ko": "사랑하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I love my family.",
+      "ko": "나는 우리 가족을 사랑해요."
+     }
+    },
+    {
+     "id": "w0072",
+     "en": "like",
+     "ko": "좋아하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I like him.",
+      "ko": "나는 그를 좋아해요."
+     }
+    },
+    {
+     "id": "w0073",
+     "en": "know",
+     "ko": "알다",
+     "pos": "verb",
+     "sentence": {
+      "en": "We know her.",
+      "ko": "우리는 그녀를 알아요."
+     }
+    },
+    {
+     "id": "w0074",
+     "en": "help",
+     "ko": "돕다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Help me, please.",
+      "ko": "저를 도와주세요."
+     }
+    },
+    {
+     "id": "w0075",
+     "en": "call",
+     "ko": "전화하다, 부르다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Call me, please.",
+      "ko": "저한테 전화해 주세요."
+     }
+    },
+    {
+     "id": "w0076",
+     "en": "wife",
+     "ko": "아내",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is my wife.",
+      "ko": "이쪽은 제 아내예요."
+     }
+    },
+    {
+     "id": "w0077",
+     "en": "husband",
+     "ko": "남편",
+     "pos": "noun",
+     "sentence": {
+      "en": "Her husband is a doctor.",
+      "ko": "그녀의 남편은 의사예요."
+     }
+    },
+    {
+     "id": "w0078",
+     "en": "son",
+     "ko": "아들",
+     "pos": "noun",
+     "sentence": {
+      "en": "His son is tall.",
+      "ko": "그의 아들은 키가 커요."
+     }
+    },
+    {
+     "id": "w0079",
+     "en": "daughter",
+     "ko": "딸",
+     "pos": "noun",
+     "sentence": {
+      "en": "Their daughter is smart.",
+      "ko": "그들의 딸은 똑똑해요."
+     }
+    },
+    {
+     "id": "w0080",
+     "en": "parents",
+     "ko": "부모님",
+     "pos": "noun",
+     "sentence": {
+      "en": "Our parents are kind.",
+      "ko": "우리 부모님은 친절하세요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "This is my wife, Mina.",
+     "ko": "이쪽은 제 아내 미나예요."
+    },
+    {
+     "speaker": "B",
+     "en": "Nice to meet you. I'm Tom.",
+     "ko": "만나서 반가워요. 저는 톰이에요."
+    },
+    {
+     "speaker": "A",
+     "en": "Tom is my friend. I like him.",
+     "ko": "톰은 제 친구예요. 저는 그를 좋아해요."
+    },
+    {
+     "speaker": "B",
+     "en": "Thank you. I like you, too.",
+     "ko": "고마워요. 저도 당신이 좋아요."
+    }
+   ]
+  },
+  {
+   "unit": 9,
+   "title": "There is a park near my house",
+   "grammar": {
+    "pattern": "There is ~. / There are ~.",
+    "explainKo": "'~이 있다'고 말할 때 씁니다. 하나면 There is, 여러 개면 There are를 씁니다. 물어볼 때는 Is there ~?",
+    "examples": [
+     {
+      "en": "There is a park near my house.",
+      "ko": "우리 집 근처에 공원이 있어요."
+     },
+     {
+      "en": "There are four chairs.",
+      "ko": "의자가 네 개 있어요."
+     },
+     {
+      "en": "Is there a bank near here?",
+      "ko": "이 근처에 은행이 있나요?"
+     }
+    ],
+    "fixes": [
+     {
+      "right": "There are two tables.",
+      "wrong": "There is two tables.",
+      "ko": "탁자가 두 개 있어요."
+     },
+     {
+      "right": "There is a bank here.",
+      "wrong": "There are a bank here.",
+      "ko": "여기에 은행이 있어요."
+     },
+     {
+      "right": "Is there a store near here?",
+      "wrong": "There is a store near here?",
+      "ko": "이 근처에 가게가 있나요?"
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0081",
+     "en": "park",
+     "ko": "공원",
+     "pos": "noun",
+     "sentence": {
+      "en": "There is a park near my house.",
+      "ko": "우리 집 근처에 공원이 있어요."
+     }
+    },
+    {
+     "id": "w0082",
+     "en": "bank",
+     "ko": "은행",
+     "pos": "noun",
+     "sentence": {
+      "en": "There is a bank here.",
+      "ko": "여기에 은행이 있어요."
+     }
+    },
+    {
+     "id": "w0083",
+     "en": "store",
+     "ko": "가게",
+     "pos": "noun",
+     "sentence": {
+      "en": "Is there a store near here?",
+      "ko": "이 근처에 가게가 있나요?"
+     }
+    },
+    {
+     "id": "w0084",
+     "en": "school",
+     "ko": "학교",
+     "pos": "noun",
+     "sentence": {
+      "en": "There is a school near the park.",
+      "ko": "공원 근처에 학교가 있어요."
+     }
+    },
+    {
+     "id": "w0085",
+     "en": "table",
+     "ko": "탁자, 식탁",
+     "pos": "noun",
+     "sentence": {
+      "en": "There are two tables.",
+      "ko": "탁자가 두 개 있어요."
+     },
+     "form": "tables"
+    },
+    {
+     "id": "w0086",
+     "en": "chair",
+     "ko": "의자",
+     "pos": "noun",
+     "sentence": {
+      "en": "There are four chairs.",
+      "ko": "의자가 네 개 있어요."
+     },
+     "form": "chairs"
+    },
+    {
+     "id": "w0087",
+     "en": "picture",
+     "ko": "그림, 사진",
+     "pos": "noun",
+     "sentence": {
+      "en": "There is a picture in my room.",
+      "ko": "내 방에 사진이 하나 있어요."
+     }
+    },
+    {
+     "id": "w0088",
+     "en": "tree",
+     "ko": "나무",
+     "pos": "noun",
+     "sentence": {
+      "en": "There are many trees in the park.",
+      "ko": "공원에 나무가 많이 있어요."
+     },
+     "form": "trees"
+    },
+    {
+     "id": "w0089",
+     "en": "people",
+     "ko": "사람들",
+     "pos": "noun",
+     "sentence": {
+      "en": "There are many people here.",
+      "ko": "여기에 사람이 많아요."
+     }
+    },
+    {
+     "id": "w0090",
+     "en": "near",
+     "ko": "가까이에, 근처에",
+     "pos": "preposition",
+     "sentence": {
+      "en": "Is there a bank near here?",
+      "ko": "이 근처에 은행이 있나요?"
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Excuse me. Is there a bank near here?",
+     "ko": "실례합니다. 이 근처에 은행이 있나요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Yes, there is. It is near the park.",
+     "ko": "네, 있어요. 공원 근처에 있어요."
+    },
+    {
+     "speaker": "A",
+     "en": "Thank you.",
+     "ko": "고맙습니다."
+    },
+    {
+     "speaker": "B",
+     "en": "You're welcome.",
+     "ko": "천만에요."
+    }
+   ]
+  },
+  {
+   "unit": 10,
+   "title": "How old are you?",
+   "grammar": {
+    "pattern": "I am ~ years old. / How old are you?",
+    "explainKo": "나이는 'I am + 숫자 + years old.'로 말합니다. 나이를 물을 때는 How old are you?라고 해요. 한 살이면 year, 두 살부터는 years입니다.",
+    "examples": [
+     {
+      "en": "I am ten years old.",
+      "ko": "저는 열 살이에요."
+     },
+     {
+      "en": "How old are you?",
+      "ko": "몇 살이에요?"
+     },
+     {
+      "en": "She is twenty years old.",
+      "ko": "그녀는 스무 살이에요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "I am ten years old.",
+      "wrong": "I am ten year old.",
+      "ko": "저는 열 살이에요."
+     },
+     {
+      "right": "How old are you?",
+      "wrong": "How old you are?",
+      "ko": "몇 살이에요?"
+     },
+     {
+      "right": "He is one year old.",
+      "wrong": "He is one years old.",
+      "ko": "그는 한 살이에요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0091",
+     "en": "one",
+     "ko": "하나, 1",
+     "pos": "number",
+     "sentence": {
+      "en": "He is one year old.",
+      "ko": "그는 한 살이에요."
+     }
+    },
+    {
+     "id": "w0092",
+     "en": "two",
+     "ko": "둘, 2",
+     "pos": "number",
+     "sentence": {
+      "en": "I have two brothers.",
+      "ko": "저는 남자 형제가 두 명 있어요."
+     }
+    },
+    {
+     "id": "w0093",
+     "en": "three",
+     "ko": "셋, 3",
+     "pos": "number",
+     "sentence": {
+      "en": "Three apples, please.",
+      "ko": "사과 세 개 주세요."
+     }
+    },
+    {
+     "id": "w0094",
+     "en": "ten",
+     "ko": "열, 10",
+     "pos": "number",
+     "sentence": {
+      "en": "I am ten years old.",
+      "ko": "저는 열 살이에요."
+     }
+    },
+    {
+     "id": "w0095",
+     "en": "twenty",
+     "ko": "스물, 20",
+     "pos": "number",
+     "sentence": {
+      "en": "She is twenty years old.",
+      "ko": "그녀는 스무 살이에요."
+     }
+    },
+    {
+     "id": "w0096",
+     "en": "old",
+     "ko": "나이가 ~인, 늙은",
+     "pos": "adjective",
+     "sentence": {
+      "en": "How old are you?",
+      "ko": "몇 살이에요?"
+     }
+    },
+    {
+     "id": "w0097",
+     "en": "year",
+     "ko": "해, 년, 살",
+     "pos": "noun",
+     "sentence": {
+      "en": "He is five years old.",
+      "ko": "그는 다섯 살이에요."
+     },
+     "form": "years"
+    },
+    {
+     "id": "w0098",
+     "en": "age",
+     "ko": "나이",
+     "pos": "noun",
+     "sentence": {
+      "en": "What is your age?",
+      "ko": "나이가 어떻게 되세요?"
+     }
+    },
+    {
+     "id": "w0099",
+     "en": "how",
+     "ko": "어떻게, 얼마나",
+     "pos": "adverb",
+     "sentence": {
+      "en": "How old is your son?",
+      "ko": "아들은 몇 살이에요?"
+     }
+    },
+    {
+     "id": "w0100",
+     "en": "number",
+     "ko": "숫자, 번호",
+     "pos": "noun",
+     "sentence": {
+      "en": "What is your phone number?",
+      "ko": "전화번호가 뭐예요?"
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "How old are you?",
+     "ko": "몇 살이에요?"
+    },
+    {
+     "speaker": "B",
+     "en": "I am twenty years old. And you?",
+     "ko": "저는 스무 살이에요. 당신은요?"
+    },
+    {
+     "speaker": "A",
+     "en": "I am thirty years old.",
+     "ko": "저는 서른 살이에요."
+    },
+    {
+     "speaker": "B",
+     "en": "What is your phone number?",
+     "ko": "전화번호가 뭐예요?"
+    }
+   ]
+  }
+ ]
+}

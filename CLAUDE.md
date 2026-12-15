@@ -41,3 +41,4 @@
   - LogViewer: `cd LogViewer && pytest`
   - BOM-Cost-Checker: `cd BOM-Cost-Checker && pytest`
   - 운동 앱: `./gradlew testDebugUnitTest` (로컬에 Android SDK가 없으면 GitHub Actions 결과로 확인)
+  - 말해보카Me: `cd MalhaeVoca-Me && ./gradlew testDebugUnitTest` (`.github/workflows/malhaevoca.yml`이 테스트와 APK 빌드)

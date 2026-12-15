@@ -51,7 +51,7 @@
 ### 2.3 데이터 형식 (assets/curriculum/level1.json)
 ```json
 {
-  "unit": 3,
+  "unit": 4,
   "title": "This is my family",
   "grammar": {
     "pattern": "This is ~ / That is ~",
@@ -59,7 +59,7 @@
     "examples": [{ "en": "This is my mother.", "ko": "이분은 우리 엄마예요." }]
   },
   "words": [
-    { "id": "w0021", "en": "mother", "ko": "엄마, 어머니", "pos": "noun",
+    { "id": "w0032", "en": "mother", "ko": "엄마, 어머니", "pos": "noun",
       "sentence": { "en": "This is my mother.", "ko": "이분은 우리 엄마예요." } }
   ],
   "dialogue": [
