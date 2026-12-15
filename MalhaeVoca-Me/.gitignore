@@ -1,0 +1,10 @@
+# Gradle / 안드로이드 빌드 산출물
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+.idea/
+*.iml
+captures/
+.kotlin/
