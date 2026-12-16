@@ -12,6 +12,8 @@ import com.yhoh.malhaevoca.learn.ItemKind
 import com.yhoh.malhaevoca.learn.Question
 import com.yhoh.malhaevoca.learn.QuestionType
 import com.yhoh.malhaevoca.learn.Section
+import com.yhoh.malhaevoca.learn.SpeakClozeQuestion
+import com.yhoh.malhaevoca.learn.SpeechGrader
 import com.yhoh.malhaevoca.learn.StudyStats
 import com.yhoh.malhaevoca.learn.TextMatch
 import com.yhoh.malhaevoca.learn.WordCard
@@ -54,18 +56,36 @@ class CourseTest {
                         assertTrue(q.isCorrect(TextMatch.cards(q.sentence.en)))
                         assertEquals(TextMatch.cards(q.sentence.en).sorted(), q.cards.sorted())
                     }
+                    is SpeakClozeQuestion -> {
+                        assertTrue(q.prompt.contains("_____"))
+                        // 예문을 그대로 말하면 정답
+                        assertTrue(SpeechGrader.gradeCloze(q.sentence.en, q.answer, listOf(q.sentence.en)).correct)
+                    }
                 }
             }
         }
     }
 
     @Test
-    fun `빈칸 문제는 단어가 빠진 문장을 보여 준다`() {
+    fun `빈칸 말하기 문제는 단어가 빠진 문장을 보여 준다`() {
         val w = c.allWords.first { it.en == "child" }
-        val q = builder().cloze(w, Section.WORDS)
+        val q = builder().speakCloze(w, Section.WORDS)
         assertFalse(q.prompt.contains("children"))
-        assertEquals("children", q.options[q.answerIndex])
-        assertEquals(QuestionType.CLOZE, q.type)
+        assertEquals("children", q.answer)
+        assertEquals(QuestionType.SPEAK_CLOZE, q.type)
+    }
+
+    @Test
+    fun `단어 퀴즈는 객관식으로 내지 않는다`() {
+        val due = c.lesson(1)!!.words.map { DueItem(it.id, ItemKind.WORD) }
+        for (weak in listOf(null, Area.WORD, Area.LISTENING, Area.GRAMMAR)) {
+            val steps = builder().build(c.lesson(2)!!, due, weak)
+            val wordChoices = steps.filterIsInstance<ChoiceQuestion>().filter { it.itemKind == ItemKind.WORD }
+            assertTrue("객관식 단어 문제: $wordChoices", wordChoices.isEmpty())
+        }
+        val wordQs = builder().build(c.lesson(2)!!, emptyList()).filter { it.section == Section.WORDS && it is Question }
+        assertEquals(10, wordQs.size)
+        assertTrue(wordQs.all { it is SpeakClozeQuestion })
     }
 
     @Test

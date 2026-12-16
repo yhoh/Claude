@@ -38,10 +38,8 @@ class CourseBuilder(
 
     private fun wordSection(lesson: Lesson): List<Step> {
         val cards = lesson.words.map { WordCard(Section.WORDS, it) }
-        // 같은 단어라도 문제 종류를 섞는다: 절반은 빈칸 채우기, 절반은 뜻 고르기
-        val questions = lesson.words.shuffled(random).mapIndexed { i, w ->
-            if (i % 2 == 0) cloze(w, Section.WORDS) else meaning(w, Section.WORDS, listen = false)
-        }
+        // 단어 퀴즈는 객관식 없이: 빈칸 문장을 보고 문장 전체를 말해서 맞힌다
+        val questions = lesson.words.shuffled(random).map { speakCloze(it, Section.WORDS) }
         return cards + questions
     }
 
@@ -61,7 +59,8 @@ class CourseBuilder(
             val s = Sentence(line.en, line.ko)
             steps += if (i % 2 == 0) listenSentence(id, s, Section.LISTENING) else arrange(id, s, Section.LISTENING, listen = true)
         }
-        lesson.words.shuffled(random).take(2).forEach { steps += meaning(it, Section.LISTENING, listen = true) }
+        // 새 단어가 들어간 예문 받아쓰기 2개
+        lesson.words.shuffled(random).take(2).forEach { steps += wordDictation(it, Section.LISTENING) }
         return steps
     }
 
@@ -73,15 +72,8 @@ class CourseBuilder(
         return when (item.kind) {
             ItemKind.WORD -> {
                 val w = curriculum.word(item.itemId) ?: return null
-                when (area) {
-                    Area.LISTENING -> meaning(w, Section.REVIEW, listen = true)
-                    Area.WORD -> cloze(w, Section.REVIEW)
-                    else -> when (random.nextInt(3)) {
-                        0 -> cloze(w, Section.REVIEW)
-                        1 -> meaning(w, Section.REVIEW, listen = false)
-                        else -> meaning(w, Section.REVIEW, listen = true)
-                    }
-                }
+                // 단어 복습도 객관식 없이: 대부분 빈칸 말하기, 듣기가 약하면 예문 받아쓰기
+                if (area == Area.LISTENING) wordDictation(w, Section.REVIEW) else speakCloze(w, Section.REVIEW)
             }
             ItemKind.SENTENCE -> {
                 val s = curriculum.sentence(item.itemId) ?: return null
@@ -101,41 +93,30 @@ class CourseBuilder(
 
     // ---------- 문제 만들기 ----------
 
-    /** 문장 빈칸 채우기 */
-    fun cloze(word: Word, section: Section): ChoiceQuestion {
+    /** 단어 빈칸 말하기 */
+    fun speakCloze(word: Word, section: Section): SpeakClozeQuestion {
         val blanked = TextMatch.blankOut(word.sentence.en, word.form) ?: word.sentence.en
-        val others = distractors(word) { it.form }
-        val (options, answer) = withAnswer(word.form, others)
-        return ChoiceQuestion(
-            section = section, itemId = word.id, itemKind = ItemKind.WORD, area = Area.WORD,
-            type = QuestionType.CLOZE, instruction = "빈칸에 들어갈 단어를 고르세요",
-            prompt = blanked, hint = word.sentence.ko, options = options, answerIndex = answer,
-            fullSentence = word.sentence,
-        )
+        return SpeakClozeQuestion(section, word, blanked)
     }
 
-    /** 단어 뜻 고르기. listen = true면 소리만 듣고 고른다 */
-    fun meaning(word: Word, section: Section, listen: Boolean): ChoiceQuestion {
-        val others = distractors(word) { it.ko }
-        val (options, answer) = withAnswer(word.ko, others)
-        return ChoiceQuestion(
-            section = section, itemId = word.id, itemKind = ItemKind.WORD,
-            area = if (listen) Area.LISTENING else Area.WORD,
-            type = if (listen) QuestionType.LISTEN_MEANING else QuestionType.MEANING,
-            instruction = if (listen) "듣고 뜻을 고르세요" else "뜻을 고르세요",
-            prompt = word.en, hint = null, options = options, answerIndex = answer,
-            fullSentence = Sentence(word.en, word.ko), listen = listen,
-        )
-    }
+    /** 단어 예문 받아쓰기 (복습 단계는 그 단어에 매긴다) */
+    fun wordDictation(word: Word, section: Section): ArrangeQuestion =
+        arrange(word.id, word.sentence, section, listen = true, kind = ItemKind.WORD)
 
     /** 단어 카드 배열 (listen = true면 받아쓰기) */
-    fun arrange(itemId: String?, sentence: Sentence, section: Section, listen: Boolean): ArrangeQuestion {
+    fun arrange(
+        itemId: String?,
+        sentence: Sentence,
+        section: Section,
+        listen: Boolean,
+        kind: ItemKind = ItemKind.SENTENCE,
+    ): ArrangeQuestion {
         val cards = TextMatch.cards(sentence.en)
         var shuffled = cards.shuffled(random)
         // 섞었는데 원래 순서와 같으면 몇 번 더 섞는다
         repeat(5) { if (cards.size > 1 && shuffled == cards) shuffled = cards.shuffled(random) }
         return ArrangeQuestion(
-            section = section, itemId = itemId, itemKind = ItemKind.SENTENCE,
+            section = section, itemId = itemId, itemKind = kind,
             area = if (listen) Area.LISTENING else Area.GRAMMAR,
             type = if (listen) QuestionType.DICTATION else QuestionType.ARRANGE,
             instruction = if (listen) "듣고 들은 순서대로 단어를 누르세요" else "뜻에 맞게 단어를 순서대로 누르세요",
@@ -178,15 +159,6 @@ class CourseBuilder(
     }
 
     // ---------- 보기 ----------
-
-    /** 오답 보기 3개: 품사가 같은 단어를 먼저 쓴다 */
-    private fun distractors(word: Word, label: (Word) -> String): List<String> {
-        val answer = label(word).lowercase()
-        val candidates = curriculum.allWords.filter { it.id != word.id && label(it).lowercase() != answer }
-        val samePos = candidates.filter { it.pos == word.pos }.shuffled(random)
-        val rest = candidates.filter { it.pos != word.pos }.shuffled(random)
-        return (samePos + rest).map(label).distinctBy { it.lowercase() }.take(3)
-    }
 
     private fun withAnswer(answer: String, others: List<String>): Pair<List<String>, Int> {
         val options = (others + answer).shuffled(random)

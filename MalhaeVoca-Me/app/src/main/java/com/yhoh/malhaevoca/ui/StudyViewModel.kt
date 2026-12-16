@@ -11,6 +11,7 @@ import com.yhoh.malhaevoca.learn.AreaScore
 import com.yhoh.malhaevoca.learn.CourseBuilder
 import com.yhoh.malhaevoca.learn.CourseSession
 import com.yhoh.malhaevoca.learn.Question
+import com.yhoh.malhaevoca.speech.Listener
 import com.yhoh.malhaevoca.speech.Speaker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -39,6 +40,7 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = StudyRepository(app)
     val curriculum = repo.curriculum
     val speaker = Speaker(app)
+    val listener = Listener(app)
     private val builder = CourseBuilder(curriculum)
 
     val items: StateFlow<List<ReviewItem>> =
@@ -106,12 +108,21 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
 
     fun closeCourse() {
         speaker.stop()
+        listener.reset()
         _course.value = null
     }
 
     // ---------- 듣기 ----------
 
     fun speak(text: String) = speaker.speak(text, _settings.value.speechRate)
+
+    // ---------- 말하기 ----------
+
+    /** 음성 인식 시작. 읽어 주던 소리가 마이크에 들어가지 않게 먼저 멈춘다 */
+    fun startListening() {
+        speaker.stop()
+        listener.start()
+    }
 
     // ---------- 단어장 ----------
 
@@ -138,5 +149,6 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         speaker.shutdown()
+        listener.destroy()
     }
 }

@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- 단어 퀴즈에서 문장을 말하면 음성 인식으로 채점 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!-- 안드로이드 11 이상에서 휴대폰의 TTS(문장 읽어 주기) 엔진을 찾으려면 필요 -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <!-- 음성 인식 엔진 찾기 -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 
