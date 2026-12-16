@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +48,7 @@ import com.yhoh.malhaevoca.learn.SpeakClozeQuestion
 import com.yhoh.malhaevoca.learn.SpeechGrader
 import com.yhoh.malhaevoca.speech.Listener
 import com.yhoh.malhaevoca.ui.theme.Correct
+import com.yhoh.malhaevoca.ui.theme.Highlight
 import com.yhoh.malhaevoca.ui.theme.Wrong
 
 /**
@@ -141,36 +143,64 @@ fun SpeakClozeView(vm: StudyViewModel, q: SpeakClozeQuestion, onNext: () -> Unit
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text("빈칸을 채워 문장 전체를 소리 내어 말하세요", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(16.dp))
-        Text(
-            if (graded != null) q.sentence.en else q.prompt,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-        )
+        // 말하는 동안 지금까지 들린 말
+        val live = if (awaiting) (listenState as? Listener.State.Listening)?.partial.orEmpty() else ""
+        val liveBlank = live.isNotBlank() && SpeechGrader.gradeCloze(q.sentence.en, q.answer, listOf(live)).blankCorrect
+        // 문제 문장: 빈칸 단어가 들리면(말하는 중에도) 그 자리를 색깔로 채운다. 틀리면 정답을 빨간색으로 보여 준다
+        val fill = when {
+            graded == false -> BlankFill.WRONG
+            graded == true || liveBlank || (awaiting.not() && lastResult?.blankCorrect == true) -> BlankFill.HIT
+            else -> BlankFill.EMPTY
+        }
+        Text(clozeSentence(q, fill), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Text(q.sentence.ko, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.outline)
         Spacer(Modifier.height(20.dp))
 
-        // 들린 문장: 정답 문장 단어 중 못 들은 단어는 빨간색
-        lastResult?.let { r ->
-            if (r.heard.isNotBlank()) {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text("들린 말: ${r.heard}", style = MaterialTheme.typography.bodyMedium)
-                        if (!r.singleWordAnswer) {
-                            val words = SpeechGrader.normalize(q.sentence.en)
-                            Text(
-                                buildAnnotatedString {
-                                    words.forEachIndexed { i, w ->
-                                        withStyle(SpanStyle(color = if (r.matched.getOrElse(i) { false }) Correct else Wrong)) { append(w) }
-                                        append(" ")
-                                    }
-                                },
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            Text("문장 일치 ${r.sentenceScore}%", style = MaterialTheme.typography.labelMedium)
-                        }
+        if (awaiting && listenState is Listener.State.Listening) {
+            // 실시간 인식 결과
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("🎤 들리는 말", style = MaterialTheme.typography.labelMedium)
+                    if (live.isBlank()) {
+                        Text("말해 보세요…", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.outline)
+                    } else {
+                        Text(heardText(live, q.answer), style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+        } else {
+            // 들린 문장: 정답 문장 단어 중 못 들은 단어는 빨간색, 맞힌 빈칸 단어는 강조색
+            lastResult?.let { r ->
+                if (r.heard.isNotBlank()) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text("들린 말", style = MaterialTheme.typography.labelMedium)
+                            Text(heardText(r.heard, q.answer), style = MaterialTheme.typography.titleMedium)
+                            if (!r.singleWordAnswer) {
+                                val words = SpeechGrader.normalize(q.sentence.en)
+                                val targetWords = SpeechGrader.normalize(q.answer).toSet()
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    buildAnnotatedString {
+                                        words.forEachIndexed { i, w ->
+                                            val ok = r.matched.getOrElse(i) { false }
+                                            when {
+                                                ok && w in targetWords -> withStyle(hitStyle) { append(w) }
+                                                ok -> withStyle(SpanStyle(color = Correct)) { append(w) }
+                                                else -> withStyle(SpanStyle(color = Wrong)) { append(w) }
+                                            }
+                                            append(" ")
+                                        }
+                                    },
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                                Text("문장 일치 ${r.sentenceScore}%", style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
             }
         }
 
@@ -239,5 +269,30 @@ fun SpeakClozeView(vm: StudyViewModel, q: SpeakClozeQuestion, onNext: () -> Unit
                 if (tries > 0) Text("남은 기회 ${q.maxTries - tries}번", style = MaterialTheme.typography.labelMedium)
             }
         }
+    }
+}
+
+private enum class BlankFill { EMPTY, HIT, WRONG }
+
+/** 맞힌 빈칸 단어 표시: 강조색, 굵게, 옅은 배경 */
+private val hitStyle = SpanStyle(color = Highlight, fontWeight = FontWeight.Bold, background = Highlight.copy(alpha = 0.15f))
+
+/** 빈칸 문장. 맞히면 빈칸 자리에 정답 단어를 강조색으로, 틀리면 빨간색으로 채운다 */
+private fun clozeSentence(q: SpeakClozeQuestion, fill: BlankFill): AnnotatedString = buildAnnotatedString {
+    val parts = q.prompt.split("_____", limit = 2)
+    append(parts[0])
+    when (fill) {
+        BlankFill.EMPTY -> append("_____")
+        BlankFill.HIT -> withStyle(hitStyle) { append(q.answer) }
+        BlankFill.WRONG -> withStyle(SpanStyle(color = Wrong, fontWeight = FontWeight.Bold)) { append(q.answer) }
+    }
+    if (parts.size > 1) append(parts[1])
+}
+
+/** 들린 말. 빈칸 정답 단어는 강조색으로 */
+private fun heardText(text: String, target: String): AnnotatedString = buildAnnotatedString {
+    SpeechGrader.highlight(text, target).forEachIndexed { i, (token, hit) ->
+        if (i > 0) append(" ")
+        if (hit) withStyle(hitStyle) { append(token) } else append(token)
     }
 }

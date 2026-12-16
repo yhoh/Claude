@@ -16,8 +16,11 @@ import kotlinx.coroutines.flow.StateFlow
 class Listener(context: Context) {
     sealed interface State {
         data object Idle : State
-        /** 듣는 중. level은 0~1 소리 크기 (마이크가 듣고 있는지 보여 주기용) */
-        data class Listening(val level: Float) : State
+        /**
+         * 듣는 중. level은 0~1 소리 크기 (마이크가 듣고 있는지 보여 주기용),
+         * partial은 지금까지 들린 말 (말하는 동안 계속 바뀐다)
+         */
+        data class Listening(val level: Float, val partial: String = "") : State
         /** 인식 결과 후보 (가장 그럴듯한 것부터) */
         data class Done(val candidates: List<String>) : State
         data class Failed(val message: String) : State
@@ -27,6 +30,8 @@ class Listener(context: Context) {
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state
     private var recognizer: SpeechRecognizer? = null
+    /** 마지막 중간 결과. 끝에 결과 없이 끝나도 이것으로 채점한다 */
+    private var lastPartial = ""
 
     val available: Boolean get() = SpeechRecognizer.isRecognitionAvailable(appContext)
 
@@ -44,9 +49,11 @@ class Listener(context: Context) {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "en-US")
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            // 말하는 동안 중간 결과를 계속 받아서 화면에 바로 보여 준다
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, appContext.packageName)
         }
+        lastPartial = ""
         _state.value = State.Listening(0f)
         r.startListening(intent)
     }
@@ -70,9 +77,10 @@ class Listener(context: Context) {
         override fun onReadyForSpeech(params: Bundle?) {}
         override fun onBeginningOfSpeech() {}
         override fun onRmsChanged(rmsdB: Float) {
-            if (_state.value is State.Listening) {
+            val current = _state.value
+            if (current is State.Listening) {
                 // 대략 -2 ~ 10 dB 범위를 0~1로
-                _state.value = State.Listening(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+                _state.value = current.copy(level = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
             }
         }
         override fun onBufferReceived(buffer: ByteArray?) {}
@@ -81,17 +89,26 @@ class Listener(context: Context) {
         override fun onError(error: Int) {
             _state.value = when (error) {
                 // 말이 없거나 알아듣지 못함: 빈 결과로 보고 다시 말하게 한다
-                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> State.Done(emptyList())
+                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                    State.Done(listOf(lastPartial).filter { it.isNotBlank() })
                 else -> State.Failed(errorMessage(error))
             }
         }
 
         override fun onResults(results: Bundle?) {
             val list = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
-            _state.value = State.Done(list)
+                .filter { it.isNotBlank() }
+            // 최종 결과가 비어 있으면 마지막 중간 결과를 쓴다
+            _state.value = State.Done(list.ifEmpty { listOf(lastPartial).filter { it.isNotBlank() } })
         }
 
-        override fun onPartialResults(partialResults: Bundle?) {}
+        override fun onPartialResults(partialResults: Bundle?) {
+            val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                ?.firstOrNull { it.isNotBlank() } ?: return
+            lastPartial = text
+            val current = _state.value
+            if (current is State.Listening) _state.value = current.copy(partial = text)
+        }
         override fun onEvent(eventType: Int, params: Bundle?) {}
     }
 

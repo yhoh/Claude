@@ -68,4 +68,15 @@ class SpeechGraderTest {
         assertFalse(r.correct)
         assertTrue(r.tooShort)
     }
+
+    @Test
+    fun `들린 말에서 빈칸 정답 단어만 강조한다`() {
+        assertEquals(
+            listOf("This" to false, "is" to false, "my" to false, "Mother" to true),
+            SpeechGrader.highlight("This is my Mother", "mother"),
+        )
+        // 숫자로 인식돼도 정답 단어로 본다
+        assertEquals(listOf("I'm" to false, "10" to true), SpeechGrader.highlight("I'm 10", "ten"))
+        assertTrue(SpeechGrader.highlight("", "ten").isEmpty())
+    }
 }
