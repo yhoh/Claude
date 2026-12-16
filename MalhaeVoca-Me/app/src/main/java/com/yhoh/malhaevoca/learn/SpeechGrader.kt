@@ -78,6 +78,36 @@ object SpeechGrader {
         return ClozeResult(blankCorrect, blankHeard, score, matched, heardText)
     }
 
+    /** 문장 말하기 결과 */
+    data class SentenceResult(
+        /** 정답 문장 단어 중 들린 비율 0~100 */
+        val score: Int,
+        /** 정답 문장의 단어별로 들렸는지 (normalize 단위) */
+        val matched: List<Boolean>,
+        val heard: String,
+    ) {
+        val correct: Boolean get() = score >= PASS_SCORE
+        /** 아무것도 안 들렸으면 채점하지 않고 다시 말하게 한다 */
+        val empty: Boolean get() = heard.isBlank()
+    }
+
+    /** 문장 말하기 정답 기준 */
+    const val PASS_SCORE = 80
+
+    /**
+     * 문장 전체 말하기(따라 말하기, 영어로 말하기, 대화 역할) 채점.
+     * 정답 문장 단어 중 몇 %가 순서대로 들렸는지 본다. 덧붙인 말은 감점하지 않는다.
+     */
+    fun gradeSentence(sentence: String, candidates: List<String>): SentenceResult {
+        val expected = normalize(sentence)
+        return candidates.filter { it.isNotBlank() }.map { heardText ->
+            val pairs = align(expected, normalize(heardText))
+            val matched = expected.indices.map { it in pairs }
+            val score = if (expected.isEmpty()) 0 else matched.count { it } * 100 / expected.size
+            SentenceResult(score, matched, heardText)
+        }.maxByOrNull { it.score } ?: SentenceResult(0, List(expected.size) { false }, "")
+    }
+
     /** 최장 공통 부분열(LCS)로 두 단어 목록을 맞춘다 */
     private fun align(a: List<String>, b: List<String>): Map<Int, Int> {
         val dp = Array(a.size + 1) { IntArray(b.size + 1) }

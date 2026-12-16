@@ -79,4 +79,25 @@ class SpeechGraderTest {
         assertEquals(listOf("I'm" to false, "10" to true), SpeechGrader.highlight("I'm 10", "ten"))
         assertTrue(SpeechGrader.highlight("", "ten").isEmpty())
     }
+
+    @Test
+    fun `문장 말하기는 정답 단어의 80% 이상이 들리면 정답`() {
+        val full = SpeechGrader.gradeSentence("There is a park near my house.", listOf("there is a park near my house"))
+        assertEquals(100, full.score)
+        assertTrue(full.correct)
+        // 7단어 중 6단어 (86%)
+        assertTrue(SpeechGrader.gradeSentence("There is a park near my house.", listOf("there is park near my house")).correct)
+        // 7단어 중 4단어 (57%)
+        val half = SpeechGrader.gradeSentence("There is a park near my house.", listOf("there is a bank"))
+        assertFalse(half.correct)
+        assertEquals(listOf(true, true, true, false, false, false, false), half.matched)
+    }
+
+    @Test
+    fun `문장 말하기는 후보 중 가장 잘 맞는 것을 쓰고 덧붙인 말은 감점하지 않는다`() {
+        val r = SpeechGrader.gradeSentence("I'm fine, thank you.", listOf("I'm find thank you", "um I am fine thank you very much"))
+        assertEquals(100, r.score)
+        assertEquals("um I am fine thank you very much", r.heard)
+        assertTrue(SpeechGrader.gradeSentence("I am fine.", emptyList()).empty)
+    }
 }

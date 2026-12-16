@@ -7,8 +7,7 @@ data class DueItem(val itemId: String, val kind: ItemKind)
 
 /**
  * 하루 코스를 만든다 (명세 4장).
- * 복습 → 새 단어 → 문법 → 듣기 순서로, 한 코스 안에 모든 영역이 들어간다.
- * 말하기 구간은 3단계에서 음성 인식과 함께 넣는다.
+ * 복습 → 새 단어 → 문법 → 듣기 → 말하기 순서로, 한 코스 안에 모든 영역이 들어간다.
  */
 class CourseBuilder(
     private val curriculum: Curriculum,
@@ -27,6 +26,7 @@ class CourseBuilder(
         steps += wordSection(lesson)
         steps += grammarSection(lesson)
         steps += listeningSection(lesson)
+        steps += speakingSection(lesson)
         return steps
     }
 
@@ -64,6 +64,37 @@ class CourseBuilder(
         return steps
     }
 
+    /**
+     * 말하기: 따라 말하기(새 단어 예문 2개, 문법 예문 1개) → 영어로 말하기(문법 예문 2개)
+     * → 대화문 B 역할 말하기
+     */
+    private fun speakingSection(lesson: Lesson): List<Step> {
+        val steps = mutableListOf<Step>()
+        lesson.words.shuffled(random).take(2).forEach {
+            steps += SpeakSentenceQuestion(Section.SPEAKING, it.id, ItemKind.WORD, it.sentence, SpeakMode.REPEAT)
+        }
+        val examples = lesson.grammar.examples.indices.shuffled(random)
+        examples.take(1).forEach { i ->
+            steps += SpeakSentenceQuestion(
+                Section.SPEAKING, lesson.grammarSentenceId(i), ItemKind.SENTENCE, lesson.grammar.examples[i], SpeakMode.REPEAT,
+            )
+        }
+        examples.drop(1).take(2).forEach { i ->
+            steps += SpeakSentenceQuestion(
+                Section.SPEAKING, lesson.grammarSentenceId(i), ItemKind.SENTENCE, lesson.grammar.examples[i], SpeakMode.TRANSLATE,
+            )
+        }
+        lesson.dialogue.forEachIndexed { i, line ->
+            if (i > 0 && line.speaker == "B") {
+                steps += SpeakSentenceQuestion(
+                    Section.SPEAKING, lesson.dialogueSentenceId(i), ItemKind.SENTENCE, Sentence(line.en, line.ko),
+                    SpeakMode.ROLEPLAY, context = lesson.dialogue.take(i),
+                )
+            }
+        }
+        return steps
+    }
+
     // ---------- 복습 ----------
 
     private fun reviewQuestion(item: DueItem, weakArea: Area?): Question? {
@@ -81,9 +112,11 @@ class CourseBuilder(
                     Area.LISTENING -> if (random.nextBoolean()) arrange(item.itemId, s, Section.REVIEW, listen = true)
                     else listenSentence(item.itemId, s, Section.REVIEW)
                     Area.GRAMMAR -> arrange(item.itemId, s, Section.REVIEW, listen = false)
-                    else -> when (random.nextInt(3)) {
+                    Area.SPEAKING -> speakSentence(item.itemId, s, if (random.nextBoolean()) SpeakMode.TRANSLATE else SpeakMode.REPEAT)
+                    else -> when (random.nextInt(4)) {
                         0 -> arrange(item.itemId, s, Section.REVIEW, listen = false)
                         1 -> arrange(item.itemId, s, Section.REVIEW, listen = true)
+                        2 -> speakSentence(item.itemId, s, SpeakMode.TRANSLATE)
                         else -> listenSentence(item.itemId, s, Section.REVIEW)
                     }
                 }
@@ -92,6 +125,9 @@ class CourseBuilder(
     }
 
     // ---------- 문제 만들기 ----------
+
+    private fun speakSentence(itemId: String, s: Sentence, mode: SpeakMode) =
+        SpeakSentenceQuestion(Section.REVIEW, itemId, ItemKind.SENTENCE, s, mode)
 
     /** 단어 빈칸 말하기 */
     fun speakCloze(word: Word, section: Section): SpeakClozeQuestion {

@@ -80,9 +80,6 @@ fun HistoryScreen(vm: StudyViewModel) {
                 Text(percent(s.correct, s.total), modifier = Modifier.weight(0.2f).padding(start = 8.dp))
             }
         }
-        if (weekScores[Area.SPEAKING]?.total == 0) {
-            Text("말하기 문제는 다음 업데이트에서 추가돼요.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
-        }
         Spacer(Modifier.height(16.dp))
 
         Text("날짜별 기록", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

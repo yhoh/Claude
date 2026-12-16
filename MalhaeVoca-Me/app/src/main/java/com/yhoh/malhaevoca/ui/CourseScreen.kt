@@ -47,6 +47,7 @@ import com.yhoh.malhaevoca.learn.GrammarCard
 import com.yhoh.malhaevoca.learn.QuestionType
 import com.yhoh.malhaevoca.learn.Sentence
 import com.yhoh.malhaevoca.learn.SpeakClozeQuestion
+import com.yhoh.malhaevoca.learn.SpeakSentenceQuestion
 import com.yhoh.malhaevoca.learn.Step
 import com.yhoh.malhaevoca.learn.WordCard
 import com.yhoh.malhaevoca.ui.theme.Correct
@@ -102,6 +103,7 @@ private fun StepView(vm: StudyViewModel, step: Step) {
         is ChoiceQuestion -> ChoiceView(vm, step)
         is ArrangeQuestion -> ArrangeView(vm, step)
         is SpeakClozeQuestion -> SpeakClozeView(vm, step, onNext = { vm.next() })
+        is SpeakSentenceQuestion -> SpeakSentenceView(vm, step, onNext = { vm.next() })
     }
 }
 

@@ -110,7 +110,7 @@ fun TodayScreen(
                 if (lesson != null) {
                     Text(lesson.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text("문법: ${lesson.grammar.pattern}", style = MaterialTheme.typography.bodyMedium)
-                    Text("새 단어 ${lesson.words.size}개 · 복습 ${dueCount}문제 · 약 15~20분", style = MaterialTheme.typography.bodyMedium)
+                    Text("새 단어 ${lesson.words.size}개 · 복습 ${dueCount}문제 · 약 20분", style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.height(16.dp))
                 when {
@@ -139,7 +139,7 @@ fun TodayScreen(
 
         Spacer(Modifier.height(20.dp))
         Text(
-            "하루 코스는 복습 → 새 단어 → 문법 → 듣기 순서로 진행돼요. " +
+            "하루 코스는 복습 → 새 단어 → 문법 → 듣기 → 말하기 순서로 진행돼요. " +
                 "틀린 문제는 코스 끝에 한 번 더 나오고, 잊을 때쯤 다시 복습으로 나와요.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.outline,
