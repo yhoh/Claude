@@ -104,6 +104,34 @@ data class SpeakClozeQuestion(
     val maxTries: Int get() = 2
 }
 
+/** 문장 말하기 문제의 종류 */
+enum class SpeakMode(val instruction: String, val type: String) {
+    /** 듣고 똑같이 따라 말하기 (영어 문장이 보인다) */
+    REPEAT("듣고 똑같이 따라 말하세요", "speak_repeat"),
+    /** 한국어 뜻을 보고 영어로 말하기 (힌트를 누르면 영어가 보인다) */
+    TRANSLATE("한국어 뜻을 보고 영어로 말하세요", "speak_translate"),
+    /** 대화문에서 B 역할 말하기 (A의 말은 소리로 들려준다) */
+    ROLEPLAY("대화에서 B가 되어 말하세요", "speak_roleplay"),
+}
+
+/**
+ * 문장 전체를 말하는 문제 (말하기 영역).
+ * 음성 인식 결과와 정답 문장을 단어 단위로 비교해 80% 이상 맞으면 정답.
+ */
+data class SpeakSentenceQuestion(
+    override val section: Section,
+    override val itemId: String?,
+    override val itemKind: ItemKind,
+    val sentence: Sentence,
+    val mode: SpeakMode,
+    /** 대화 역할일 때 앞의 대화 (마지막 줄이 A가 방금 한 말) */
+    val context: List<DialogueLine> = emptyList(),
+) : Question {
+    override val area: Area get() = Area.SPEAKING
+    override val type: String get() = mode.type
+    val maxTries: Int get() = 2
+}
+
 /** 문제 종류 이름 (기록용) */
 object QuestionType {
     const val SPEAK_CLOZE = "speak_cloze"

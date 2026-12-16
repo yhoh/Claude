@@ -13,6 +13,8 @@ import com.yhoh.malhaevoca.learn.Question
 import com.yhoh.malhaevoca.learn.QuestionType
 import com.yhoh.malhaevoca.learn.Section
 import com.yhoh.malhaevoca.learn.SpeakClozeQuestion
+import com.yhoh.malhaevoca.learn.SpeakMode
+import com.yhoh.malhaevoca.learn.SpeakSentenceQuestion
 import com.yhoh.malhaevoca.learn.SpeechGrader
 import com.yhoh.malhaevoca.learn.StudyStats
 import com.yhoh.malhaevoca.learn.TextMatch
@@ -34,11 +36,11 @@ class CourseTest {
         val due = listOf(DueItem(c.lesson(1)!!.words[0].id, ItemKind.WORD), DueItem("u01-g1", ItemKind.SENTENCE))
         val steps = builder().build(c.lesson(2)!!, due)
         val sections = steps.map { it.section }.distinct()
-        assertEquals(listOf(Section.REVIEW, Section.WORDS, Section.GRAMMAR, Section.LISTENING), sections)
+        assertEquals(listOf(Section.REVIEW, Section.WORDS, Section.GRAMMAR, Section.LISTENING, Section.SPEAKING), sections)
         assertEquals(10, steps.count { it is WordCard })
         assertEquals(1, steps.count { it is GrammarCard })
         val areas = steps.filterIsInstance<Question>().map { it.area }.toSet()
-        assertTrue(areas.containsAll(listOf(Area.WORD, Area.GRAMMAR, Area.LISTENING)))
+        assertTrue(areas.containsAll(Area.entries))
     }
 
     @Test
@@ -55,6 +57,14 @@ class CourseTest {
                     is ArrangeQuestion -> {
                         assertTrue(q.isCorrect(TextMatch.cards(q.sentence.en)))
                         assertEquals(TextMatch.cards(q.sentence.en).sorted(), q.cards.sorted())
+                    }
+                    is SpeakSentenceQuestion -> {
+                        // 정답 문장을 그대로 말하면 100점
+                        assertEquals(100, SpeechGrader.gradeSentence(q.sentence.en, listOf(q.sentence.en)).score)
+                        if (q.mode == SpeakMode.ROLEPLAY) {
+                            assertEquals("B", lesson.dialogue[q.context.size].speaker)
+                            assertTrue(q.context.isNotEmpty())
+                        }
                     }
                     is SpeakClozeQuestion -> {
                         assertTrue(q.prompt.contains("_____"))
@@ -137,5 +147,23 @@ class CourseTest {
         )
         assertEquals(Area.LISTENING, StudyStats.weakArea(scores))
         assertNull(StudyStats.weakArea(mapOf(Area.WORD to AreaScore(8, 10))))
+    }
+
+    @Test
+    fun `말하기 구간은 따라 말하기, 영어로 말하기, 대화 B 역할을 담는다`() {
+        val lesson = c.lesson(1)!!
+        val speaking = builder().build(lesson, emptyList()).filterIsInstance<SpeakSentenceQuestion>()
+            .filter { it.section == Section.SPEAKING }
+        assertEquals(setOf(SpeakMode.REPEAT, SpeakMode.TRANSLATE, SpeakMode.ROLEPLAY), speaking.map { it.mode }.toSet())
+        val roleplay = speaking.filter { it.mode == SpeakMode.ROLEPLAY }
+        assertEquals(lesson.dialogue.drop(1).count { it.speaker == "B" }, roleplay.size)
+        assertTrue(speaking.all { it.area == Area.SPEAKING })
+    }
+
+    @Test
+    fun `말하기가 약하면 문장 복습을 말하기로 낸다`() {
+        val due = (1..3).map { DueItem("u01-g$it", ItemKind.SENTENCE) }
+        val steps = builder().buildReviewOnly(due, Area.SPEAKING)
+        assertTrue(steps.count { it is SpeakSentenceQuestion } >= 1)
     }
 }

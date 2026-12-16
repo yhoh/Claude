@@ -1630,6 +1630,3273 @@
      "ko": "전화번호가 뭐예요?"
     }
    ]
+  },
+  {
+   "unit": 11,
+   "title": "I eat breakfast every day",
+   "grammar": {
+    "pattern": "I / You / We / They + 동사",
+    "explainKo": "'먹다, 마시다, 살다'처럼 움직임을 나타내는 말을 일반동사라고 해요. I, you, we, they 뒤에는 동사를 그대로 씁니다. am, are와 함께 쓰지 않아요.",
+    "examples": [
+     {
+      "en": "I eat breakfast.",
+      "ko": "저는 아침을 먹어요."
+     },
+     {
+      "en": "We drink coffee.",
+      "ko": "우리는 커피를 마셔요."
+     },
+     {
+      "en": "They live in Seoul.",
+      "ko": "그들은 서울에 살아요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "I like coffee.",
+      "wrong": "I am like coffee.",
+      "ko": "저는 커피를 좋아해요."
+     },
+     {
+      "right": "We live in Seoul.",
+      "wrong": "We lives in Seoul.",
+      "ko": "우리는 서울에 살아요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0101",
+     "en": "eat",
+     "ko": "먹다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I eat breakfast every day.",
+      "ko": "저는 매일 아침을 먹어요."
+     }
+    },
+    {
+     "id": "w0102",
+     "en": "drink",
+     "ko": "마시다",
+     "pos": "verb",
+     "sentence": {
+      "en": "We drink coffee in the morning.",
+      "ko": "우리는 아침에 커피를 마셔요."
+     }
+    },
+    {
+     "id": "w0103",
+     "en": "live",
+     "ko": "살다",
+     "pos": "verb",
+     "sentence": {
+      "en": "They live in Seoul.",
+      "ko": "그들은 서울에 살아요."
+     }
+    },
+    {
+     "id": "w0104",
+     "en": "work",
+     "ko": "일하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I work at a bank.",
+      "ko": "저는 은행에서 일해요."
+     }
+    },
+    {
+     "id": "w0105",
+     "en": "study",
+     "ko": "공부하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I study every night.",
+      "ko": "저는 매일 밤 공부해요."
+     }
+    },
+    {
+     "id": "w0106",
+     "en": "play",
+     "ko": "(운동·게임을) 하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "They play soccer.",
+      "ko": "그들은 축구를 해요."
+     }
+    },
+    {
+     "id": "w0107",
+     "en": "breakfast",
+     "ko": "아침 식사",
+     "pos": "noun",
+     "sentence": {
+      "en": "Breakfast is ready.",
+      "ko": "아침 준비됐어요."
+     }
+    },
+    {
+     "id": "w0108",
+     "en": "coffee",
+     "ko": "커피",
+     "pos": "noun",
+     "sentence": {
+      "en": "I like coffee.",
+      "ko": "저는 커피를 좋아해요."
+     }
+    },
+    {
+     "id": "w0109",
+     "en": "water",
+     "ko": "물",
+     "pos": "noun",
+     "sentence": {
+      "en": "I drink water every day.",
+      "ko": "저는 매일 물을 마셔요."
+     }
+    },
+    {
+     "id": "w0110",
+     "en": "English",
+     "ko": "영어",
+     "pos": "noun",
+     "sentence": {
+      "en": "We study English at school.",
+      "ko": "우리는 학교에서 영어를 공부해요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "I drink coffee every morning.",
+     "ko": "저는 매일 아침 커피를 마셔요."
+    },
+    {
+     "speaker": "B",
+     "en": "I drink tea.",
+     "ko": "저는 차를 마셔요."
+    },
+    {
+     "speaker": "A",
+     "en": "I eat breakfast at home.",
+     "ko": "저는 집에서 아침을 먹어요."
+    },
+    {
+     "speaker": "B",
+     "en": "I eat breakfast at work.",
+     "ko": "저는 회사에서 아침을 먹어요."
+    }
+   ]
+  },
+  {
+   "unit": 12,
+   "title": "She likes music",
+   "grammar": {
+    "pattern": "He / She / It + 동사-s",
+    "explainKo": "주어가 he, she, it이나 사람 한 명이면 동사 끝에 s를 붙여요. go → goes, watch → watches, study → studies, have → has처럼 바뀌는 것도 있어요.",
+    "examples": [
+     {
+      "en": "He works at a hospital.",
+      "ko": "그는 병원에서 일해요."
+     },
+     {
+      "en": "She likes music.",
+      "ko": "그녀는 음악을 좋아해요."
+     },
+     {
+      "en": "My father watches TV.",
+      "ko": "우리 아빠는 TV를 봐요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "She likes music.",
+      "wrong": "She like music.",
+      "ko": "그녀는 음악을 좋아해요."
+     },
+     {
+      "right": "He goes to work.",
+      "wrong": "He go to work.",
+      "ko": "그는 일하러 가요."
+     },
+     {
+      "right": "Tom has a car.",
+      "wrong": "Tom have a car.",
+      "ko": "톰은 차가 있어요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0111",
+     "en": "go",
+     "ko": "가다",
+     "pos": "verb",
+     "sentence": {
+      "en": "He goes to school.",
+      "ko": "그는 학교에 가요."
+     },
+     "form": "goes"
+    },
+    {
+     "id": "w0112",
+     "en": "have",
+     "ko": "가지고 있다",
+     "pos": "verb",
+     "sentence": {
+      "en": "She has a cat.",
+      "ko": "그녀는 고양이가 있어요."
+     },
+     "form": "has"
+    },
+    {
+     "id": "w0113",
+     "en": "watch",
+     "ko": "보다 (TV·경기 등)",
+     "pos": "verb",
+     "sentence": {
+      "en": "My father watches TV.",
+      "ko": "우리 아빠는 TV를 봐요."
+     },
+     "form": "watches"
+    },
+    {
+     "id": "w0114",
+     "en": "music",
+     "ko": "음악",
+     "pos": "noun",
+     "sentence": {
+      "en": "She likes music.",
+      "ko": "그녀는 음악을 좋아해요."
+     }
+    },
+    {
+     "id": "w0115",
+     "en": "TV",
+     "ko": "텔레비전",
+     "pos": "noun",
+     "sentence": {
+      "en": "He watches TV at night.",
+      "ko": "그는 밤에 TV를 봐요."
+     }
+    },
+    {
+     "id": "w0116",
+     "en": "hospital",
+     "ko": "병원",
+     "pos": "noun",
+     "sentence": {
+      "en": "He works at a hospital.",
+      "ko": "그는 병원에서 일해요."
+     }
+    },
+    {
+     "id": "w0117",
+     "en": "read",
+     "ko": "읽다",
+     "pos": "verb",
+     "sentence": {
+      "en": "She reads a book.",
+      "ko": "그녀는 책을 읽어요."
+     },
+     "form": "reads"
+    },
+    {
+     "id": "w0118",
+     "en": "cook",
+     "ko": "요리하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "My mother cooks dinner.",
+      "ko": "우리 엄마가 저녁을 요리해요."
+     },
+     "form": "cooks"
+    },
+    {
+     "id": "w0119",
+     "en": "dinner",
+     "ko": "저녁 식사",
+     "pos": "noun",
+     "sentence": {
+      "en": "We eat dinner at seven.",
+      "ko": "우리는 7시에 저녁을 먹어요."
+     }
+    },
+    {
+     "id": "w0120",
+     "en": "teach",
+     "ko": "가르치다",
+     "pos": "verb",
+     "sentence": {
+      "en": "He teaches English.",
+      "ko": "그는 영어를 가르쳐요."
+     },
+     "form": "teaches"
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "What does your sister do?",
+     "ko": "너희 언니는 무슨 일을 해?"
+    },
+    {
+     "speaker": "B",
+     "en": "She teaches English.",
+     "ko": "영어를 가르쳐."
+    },
+    {
+     "speaker": "A",
+     "en": "Does she like it?",
+     "ko": "그 일을 좋아해?"
+    },
+    {
+     "speaker": "B",
+     "en": "Yes, she likes her job.",
+     "ko": "응, 자기 일을 좋아해."
+    }
+   ]
+  },
+  {
+   "unit": 13,
+   "title": "Do you speak English?",
+   "grammar": {
+    "pattern": "I don't ~. / Do you ~? / Does he ~?",
+    "explainKo": "일반동사를 부정할 때는 don't(he, she는 doesn't), 물어볼 때는 Do(he, she는 Does)를 앞에 써요. doesn't와 Does 뒤의 동사에는 s를 붙이지 않아요.",
+    "examples": [
+     {
+      "en": "I don't like milk.",
+      "ko": "저는 우유를 안 좋아해요."
+     },
+     {
+      "en": "Do you speak English?",
+      "ko": "영어 하세요?"
+     },
+     {
+      "en": "Does she drive?",
+      "ko": "그녀는 운전해요?"
+     }
+    ],
+    "fixes": [
+     {
+      "right": "Does she drive?",
+      "wrong": "Does she drives?",
+      "ko": "그녀는 운전해요?"
+     },
+     {
+      "right": "He doesn't eat meat.",
+      "wrong": "He don't eat meat.",
+      "ko": "그는 고기를 안 먹어요."
+     },
+     {
+      "right": "Do you speak English?",
+      "wrong": "Are you speak English?",
+      "ko": "영어 하세요?"
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0121",
+     "en": "speak",
+     "ko": "말하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Do you speak English?",
+      "ko": "영어 하세요?"
+     }
+    },
+    {
+     "id": "w0122",
+     "en": "understand",
+     "ko": "이해하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I don't understand.",
+      "ko": "이해가 안 돼요."
+     }
+    },
+    {
+     "id": "w0123",
+     "en": "drive",
+     "ko": "운전하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Does she drive?",
+      "ko": "그녀는 운전해요?"
+     }
+    },
+    {
+     "id": "w0124",
+     "en": "milk",
+     "ko": "우유",
+     "pos": "noun",
+     "sentence": {
+      "en": "I don't like milk.",
+      "ko": "저는 우유를 안 좋아해요."
+     }
+    },
+    {
+     "id": "w0125",
+     "en": "meat",
+     "ko": "고기",
+     "pos": "noun",
+     "sentence": {
+      "en": "He doesn't eat meat.",
+      "ko": "그는 고기를 안 먹어요."
+     }
+    },
+    {
+     "id": "w0126",
+     "en": "need",
+     "ko": "필요하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Do you need help?",
+      "ko": "도움이 필요해요?"
+     }
+    },
+    {
+     "id": "w0127",
+     "en": "want",
+     "ko": "원하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I don't want coffee.",
+      "ko": "커피는 안 마실래요."
+     }
+    },
+    {
+     "id": "w0128",
+     "en": "remember",
+     "ko": "기억하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Do you remember me?",
+      "ko": "저 기억나세요?"
+     }
+    },
+    {
+     "id": "w0129",
+     "en": "money",
+     "ko": "돈",
+     "pos": "noun",
+     "sentence": {
+      "en": "I don't have money.",
+      "ko": "저는 돈이 없어요."
+     }
+    },
+    {
+     "id": "w0130",
+     "en": "time",
+     "ko": "시간",
+     "pos": "noun",
+     "sentence": {
+      "en": "Do you have time?",
+      "ko": "시간 있어요?"
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Do you speak Korean?",
+     "ko": "한국어 하세요?"
+    },
+    {
+     "speaker": "B",
+     "en": "No, I don't. Do you speak English?",
+     "ko": "아니요, 못 해요. 영어 하세요?"
+    },
+    {
+     "speaker": "A",
+     "en": "Yes, I do.",
+     "ko": "네, 해요."
+    },
+    {
+     "speaker": "B",
+     "en": "Great!",
+     "ko": "잘됐네요!"
+    }
+   ]
+  },
+  {
+   "unit": 14,
+   "title": "I always get up early",
+   "grammar": {
+    "pattern": "always / usually / often / sometimes / never",
+    "explainKo": "얼마나 자주 하는지 말하는 단어예요. 일반동사 앞에 쓰고, am, is, are 뒤에 써요. always(항상) > usually(보통) > often(자주) > sometimes(가끔) > never(절대 안).",
+    "examples": [
+     {
+      "en": "I always get up early.",
+      "ko": "저는 항상 일찍 일어나요."
+     },
+     {
+      "en": "She is never late.",
+      "ko": "그녀는 절대 늦지 않아요."
+     },
+     {
+      "en": "We sometimes walk to work.",
+      "ko": "우리는 가끔 걸어서 출근해요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "I always get up early.",
+      "wrong": "I get always up early.",
+      "ko": "저는 항상 일찍 일어나요."
+     },
+     {
+      "right": "She is never late.",
+      "wrong": "She never is late.",
+      "ko": "그녀는 절대 늦지 않아요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0131",
+     "en": "always",
+     "ko": "항상",
+     "pos": "adverb",
+     "sentence": {
+      "en": "I always get up early.",
+      "ko": "저는 항상 일찍 일어나요."
+     }
+    },
+    {
+     "id": "w0132",
+     "en": "usually",
+     "ko": "보통, 대개",
+     "pos": "adverb",
+     "sentence": {
+      "en": "I usually drink coffee.",
+      "ko": "저는 보통 커피를 마셔요."
+     }
+    },
+    {
+     "id": "w0133",
+     "en": "often",
+     "ko": "자주",
+     "pos": "adverb",
+     "sentence": {
+      "en": "We often go to the park.",
+      "ko": "우리는 자주 공원에 가요."
+     }
+    },
+    {
+     "id": "w0134",
+     "en": "sometimes",
+     "ko": "가끔",
+     "pos": "adverb",
+     "sentence": {
+      "en": "He sometimes cooks.",
+      "ko": "그는 가끔 요리해요."
+     }
+    },
+    {
+     "id": "w0135",
+     "en": "never",
+     "ko": "절대 ~않다",
+     "pos": "adverb",
+     "sentence": {
+      "en": "She is never late.",
+      "ko": "그녀는 절대 늦지 않아요."
+     }
+    },
+    {
+     "id": "w0136",
+     "en": "early",
+     "ko": "일찍",
+     "pos": "adverb",
+     "sentence": {
+      "en": "I go to bed early.",
+      "ko": "저는 일찍 자요."
+     }
+    },
+    {
+     "id": "w0137",
+     "en": "get up",
+     "ko": "일어나다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I get up at six.",
+      "ko": "저는 6시에 일어나요."
+     }
+    },
+    {
+     "id": "w0138",
+     "en": "walk",
+     "ko": "걷다",
+     "pos": "verb",
+     "sentence": {
+      "en": "We walk in the park.",
+      "ko": "우리는 공원에서 걸어요."
+     }
+    },
+    {
+     "id": "w0139",
+     "en": "weekend",
+     "ko": "주말",
+     "pos": "noun",
+     "sentence": {
+      "en": "I sleep a lot on the weekend.",
+      "ko": "저는 주말에 많이 자요."
+     }
+    },
+    {
+     "id": "w0140",
+     "en": "sleep",
+     "ko": "자다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I sleep eight hours.",
+      "ko": "저는 8시간 자요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "What time do you get up?",
+     "ko": "몇 시에 일어나요?"
+    },
+    {
+     "speaker": "B",
+     "en": "I usually get up at seven.",
+     "ko": "보통 7시에 일어나요."
+    },
+    {
+     "speaker": "A",
+     "en": "Do you eat breakfast?",
+     "ko": "아침 먹어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Sometimes. I'm always busy in the morning.",
+     "ko": "가끔요. 아침엔 항상 바빠요."
+    }
+   ]
+  },
+  {
+   "unit": 15,
+   "title": "What time is it?",
+   "grammar": {
+    "pattern": "What time is it? / It's ~ o'clock. / at + 시각",
+    "explainKo": "시각을 말할 때는 It is(It's)로 시작해요. '몇 시예요?'는 What time is it?이고, '몇 시에'는 at을 써요. 30분은 half past, '5시 10분'은 ten past five라고도 해요.",
+    "examples": [
+     {
+      "en": "What time is it?",
+      "ko": "몇 시예요?"
+     },
+     {
+      "en": "It's seven o'clock.",
+      "ko": "7시예요."
+     },
+     {
+      "en": "The class starts at nine.",
+      "ko": "수업은 9시에 시작해요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "It's seven o'clock.",
+      "wrong": "It's seven clock.",
+      "ko": "7시예요."
+     },
+     {
+      "right": "The class starts at nine.",
+      "wrong": "The class starts in nine.",
+      "ko": "수업은 9시에 시작해요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0141",
+     "en": "o'clock",
+     "ko": "~시 (정각)",
+     "pos": "adverb",
+     "sentence": {
+      "en": "It's seven o'clock.",
+      "ko": "7시예요."
+     }
+    },
+    {
+     "id": "w0142",
+     "en": "half",
+     "ko": "반, 30분",
+     "pos": "noun",
+     "sentence": {
+      "en": "It's half past six.",
+      "ko": "6시 반이에요."
+     }
+    },
+    {
+     "id": "w0143",
+     "en": "past",
+     "ko": "(시각) ~지나서",
+     "pos": "preposition",
+     "sentence": {
+      "en": "It's ten past five.",
+      "ko": "5시 10분이에요."
+     }
+    },
+    {
+     "id": "w0144",
+     "en": "minute",
+     "ko": "분, 잠깐",
+     "pos": "noun",
+     "sentence": {
+      "en": "Wait a minute.",
+      "ko": "잠깐만 기다려요."
+     }
+    },
+    {
+     "id": "w0145",
+     "en": "noon",
+     "ko": "정오, 낮 12시",
+     "pos": "noun",
+     "sentence": {
+      "en": "Let's meet at noon.",
+      "ko": "12시에 만나요."
+     }
+    },
+    {
+     "id": "w0146",
+     "en": "class",
+     "ko": "수업",
+     "pos": "noun",
+     "sentence": {
+      "en": "The class starts at nine.",
+      "ko": "수업은 9시에 시작해요."
+     }
+    },
+    {
+     "id": "w0147",
+     "en": "start",
+     "ko": "시작하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "The movie starts at eight.",
+      "ko": "영화는 8시에 시작해요."
+     },
+     "form": "starts"
+    },
+    {
+     "id": "w0148",
+     "en": "movie",
+     "ko": "영화",
+     "pos": "noun",
+     "sentence": {
+      "en": "The movie is good.",
+      "ko": "그 영화 좋아요."
+     }
+    },
+    {
+     "id": "w0149",
+     "en": "today",
+     "ko": "오늘",
+     "pos": "noun",
+     "sentence": {
+      "en": "I'm busy today.",
+      "ko": "저는 오늘 바빠요."
+     }
+    },
+    {
+     "id": "w0150",
+     "en": "tomorrow",
+     "ko": "내일",
+     "pos": "noun",
+     "sentence": {
+      "en": "See you tomorrow.",
+      "ko": "내일 봐요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "What time is it now?",
+     "ko": "지금 몇 시예요?"
+    },
+    {
+     "speaker": "B",
+     "en": "It's half past eight.",
+     "ko": "8시 반이에요."
+    },
+    {
+     "speaker": "A",
+     "en": "Oh no, I'm late! The class starts at nine.",
+     "ko": "이런, 늦었다! 수업이 9시에 시작해요."
+    },
+    {
+     "speaker": "B",
+     "en": "Hurry up!",
+     "ko": "서둘러요!"
+    }
+   ]
+  },
+  {
+   "unit": 16,
+   "title": "I am cooking now",
+   "grammar": {
+    "pattern": "am / is / are + 동사-ing",
+    "explainKo": "'지금 ~하고 있다'는 am, is, are 뒤에 동사-ing를 써요. e로 끝나면 e를 빼고 ing(write → writing), run처럼 짧은 단어는 끝 글자를 한 번 더 써요(running).",
+    "examples": [
+     {
+      "en": "I am cooking now.",
+      "ko": "저는 지금 요리하고 있어요."
+     },
+     {
+      "en": "She is reading a book.",
+      "ko": "그녀는 책을 읽고 있어요."
+     },
+     {
+      "en": "They are playing soccer.",
+      "ko": "그들은 축구를 하고 있어요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "They are playing soccer.",
+      "wrong": "They is playing soccer.",
+      "ko": "그들은 축구를 하고 있어요."
+     },
+     {
+      "right": "She is reading a book.",
+      "wrong": "She reading a book.",
+      "ko": "그녀는 책을 읽고 있어요."
+     },
+     {
+      "right": "I am running.",
+      "wrong": "I am runing.",
+      "ko": "저는 달리고 있어요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0151",
+     "en": "now",
+     "ko": "지금",
+     "pos": "adverb",
+     "sentence": {
+      "en": "I am cooking now.",
+      "ko": "저는 지금 요리하고 있어요."
+     }
+    },
+    {
+     "id": "w0152",
+     "en": "run",
+     "ko": "달리다",
+     "pos": "verb",
+     "sentence": {
+      "en": "He is running in the park.",
+      "ko": "그는 공원에서 달리고 있어요."
+     },
+     "form": "running"
+    },
+    {
+     "id": "w0153",
+     "en": "write",
+     "ko": "쓰다",
+     "pos": "verb",
+     "sentence": {
+      "en": "She is writing a letter.",
+      "ko": "그녀는 편지를 쓰고 있어요."
+     },
+     "form": "writing"
+    },
+    {
+     "id": "w0154",
+     "en": "letter",
+     "ko": "편지",
+     "pos": "noun",
+     "sentence": {
+      "en": "This letter is for you.",
+      "ko": "이 편지는 당신 거예요."
+     }
+    },
+    {
+     "id": "w0155",
+     "en": "rain",
+     "ko": "비가 오다",
+     "pos": "verb",
+     "sentence": {
+      "en": "It is raining now.",
+      "ko": "지금 비가 와요."
+     },
+     "form": "raining"
+    },
+    {
+     "id": "w0156",
+     "en": "wait",
+     "ko": "기다리다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I am waiting for the bus.",
+      "ko": "저는 버스를 기다리고 있어요."
+     },
+     "form": "waiting"
+    },
+    {
+     "id": "w0157",
+     "en": "bus",
+     "ko": "버스",
+     "pos": "noun",
+     "sentence": {
+      "en": "The bus is here.",
+      "ko": "버스가 왔어요."
+     }
+    },
+    {
+     "id": "w0158",
+     "en": "come",
+     "ko": "오다",
+     "pos": "verb",
+     "sentence": {
+      "en": "He is coming home.",
+      "ko": "그는 집에 오고 있어요."
+     },
+     "form": "coming"
+    },
+    {
+     "id": "w0159",
+     "en": "listen",
+     "ko": "듣다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I am listening to music.",
+      "ko": "저는 음악을 듣고 있어요."
+     },
+     "form": "listening"
+    },
+    {
+     "id": "w0160",
+     "en": "talk",
+     "ko": "이야기하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "They are talking on the phone.",
+      "ko": "그들은 통화하고 있어요."
+     },
+     "form": "talking"
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "What are you doing?",
+     "ko": "뭐 하고 있어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "I'm waiting for the bus.",
+     "ko": "버스를 기다리고 있어요."
+    },
+    {
+     "speaker": "A",
+     "en": "Is it raining?",
+     "ko": "비 와요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Yes, it's raining a lot.",
+     "ko": "네, 비가 많이 와요."
+    }
+   ]
+  },
+  {
+   "unit": 17,
+   "title": "I can swim",
+   "grammar": {
+    "pattern": "can + 동사 / can't / Can you ~?",
+    "explainKo": "'~할 수 있다'는 can 뒤에 동사를 그대로 써요. 못 하면 can't, 물어볼 때나 부탁할 때는 Can you ~?를 써요. can 뒤의 동사에는 s를 붙이지 않아요.",
+    "examples": [
+     {
+      "en": "I can swim.",
+      "ko": "저는 수영할 수 있어요."
+     },
+     {
+      "en": "She can't cook.",
+      "ko": "그녀는 요리를 못 해요."
+     },
+     {
+      "en": "Can you help me?",
+      "ko": "저 좀 도와줄 수 있어요?"
+     }
+    ],
+    "fixes": [
+     {
+      "right": "He can swim.",
+      "wrong": "He can swims.",
+      "ko": "그는 수영할 수 있어요."
+     },
+     {
+      "right": "Can you help me?",
+      "wrong": "Do you can help me?",
+      "ko": "저 좀 도와줄 수 있어요?"
+     },
+     {
+      "right": "I can't drive.",
+      "wrong": "I don't can drive.",
+      "ko": "저는 운전을 못 해요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0161",
+     "en": "swim",
+     "ko": "수영하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I can swim.",
+      "ko": "저는 수영할 수 있어요."
+     }
+    },
+    {
+     "id": "w0162",
+     "en": "sing",
+     "ko": "노래하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "She can sing.",
+      "ko": "그녀는 노래할 수 있어요."
+     }
+    },
+    {
+     "id": "w0163",
+     "en": "well",
+     "ko": "잘",
+     "pos": "adverb",
+     "sentence": {
+      "en": "He speaks English well.",
+      "ko": "그는 영어를 잘해요."
+     }
+    },
+    {
+     "id": "w0164",
+     "en": "dance",
+     "ko": "춤추다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Can you dance?",
+      "ko": "춤출 수 있어요?"
+     }
+    },
+    {
+     "id": "w0165",
+     "en": "ride",
+     "ko": "타다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I can ride a bike.",
+      "ko": "저는 자전거를 탈 수 있어요."
+     }
+    },
+    {
+     "id": "w0166",
+     "en": "bike",
+     "ko": "자전거",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is my bike.",
+      "ko": "이건 제 자전거예요."
+     }
+    },
+    {
+     "id": "w0167",
+     "en": "new",
+     "ko": "새로운",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I have a new phone.",
+      "ko": "저는 새 휴대폰이 있어요."
+     }
+    },
+    {
+     "id": "w0168",
+     "en": "fast",
+     "ko": "빠르게, 빠른",
+     "pos": "adverb",
+     "sentence": {
+      "en": "He can run fast.",
+      "ko": "그는 빨리 달릴 수 있어요."
+     }
+    },
+    {
+     "id": "w0169",
+     "en": "piano",
+     "ko": "피아노",
+     "pos": "noun",
+     "sentence": {
+      "en": "I can play the piano.",
+      "ko": "저는 피아노를 칠 수 있어요."
+     }
+    },
+    {
+     "id": "w0170",
+     "en": "guitar",
+     "ko": "기타",
+     "pos": "noun",
+     "sentence": {
+      "en": "Can you play the guitar?",
+      "ko": "기타 칠 수 있어요?"
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Can you play the piano?",
+     "ko": "피아노 칠 수 있어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "No, I can't. But I can play the guitar.",
+     "ko": "아니요, 못 쳐요. 하지만 기타는 칠 수 있어요."
+    },
+    {
+     "speaker": "A",
+     "en": "Wow! Can you sing, too?",
+     "ko": "와! 노래도 할 수 있어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Yes, I can.",
+     "ko": "네, 할 수 있어요."
+    }
+   ]
+  },
+  {
+   "unit": 18,
+   "title": "Sit down, please",
+   "grammar": {
+    "pattern": "동사로 시작 / Don't ~ / Let's ~",
+    "explainKo": "명령이나 부탁은 동사로 시작해요. 공손하게는 please를 붙여요. '~하지 마'는 Don't + 동사, '~하자'는 Let's + 동사예요. 형용사 앞에는 Be를 써요(Be quiet).",
+    "examples": [
+     {
+      "en": "Sit down, please.",
+      "ko": "앉으세요."
+     },
+     {
+      "en": "Don't run here.",
+      "ko": "여기서 뛰지 마세요."
+     },
+     {
+      "en": "Let's go home.",
+      "ko": "집에 가자."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "Don't run here.",
+      "wrong": "Not run here.",
+      "ko": "여기서 뛰지 마세요."
+     },
+     {
+      "right": "Let's go home.",
+      "wrong": "Let's goes home.",
+      "ko": "집에 가자."
+     },
+     {
+      "right": "Be quiet, please.",
+      "wrong": "Is quiet, please.",
+      "ko": "조용히 해 주세요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0171",
+     "en": "sit",
+     "ko": "앉다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Sit down, please.",
+      "ko": "앉으세요."
+     }
+    },
+    {
+     "id": "w0172",
+     "en": "stand",
+     "ko": "서다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Stand up, please.",
+      "ko": "일어서 주세요."
+     }
+    },
+    {
+     "id": "w0173",
+     "en": "quiet",
+     "ko": "조용한",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Be quiet, please.",
+      "ko": "조용히 해 주세요."
+     }
+    },
+    {
+     "id": "w0174",
+     "en": "careful",
+     "ko": "조심하는",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Be careful!",
+      "ko": "조심해요!"
+     }
+    },
+    {
+     "id": "w0175",
+     "en": "close",
+     "ko": "닫다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Close the door, please.",
+      "ko": "문 좀 닫아 주세요."
+     }
+    },
+    {
+     "id": "w0176",
+     "en": "turn",
+     "ko": "돌다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Turn left here.",
+      "ko": "여기서 왼쪽으로 도세요."
+     }
+    },
+    {
+     "id": "w0177",
+     "en": "left",
+     "ko": "왼쪽",
+     "pos": "noun",
+     "sentence": {
+      "en": "The bank is on the left.",
+      "ko": "은행은 왼쪽에 있어요."
+     }
+    },
+    {
+     "id": "w0178",
+     "en": "straight",
+     "ko": "똑바로, 곧장",
+     "pos": "adverb",
+     "sentence": {
+      "en": "Go straight.",
+      "ko": "곧장 가세요."
+     }
+    },
+    {
+     "id": "w0179",
+     "en": "try",
+     "ko": "해 보다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Try it.",
+      "ko": "해 봐요."
+     }
+    },
+    {
+     "id": "w0180",
+     "en": "again",
+     "ko": "다시",
+     "pos": "adverb",
+     "sentence": {
+      "en": "Say it again, please.",
+      "ko": "다시 말해 주세요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Excuse me. Where is the bank?",
+     "ko": "실례합니다. 은행이 어디예요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Go straight and turn left.",
+     "ko": "곧장 가서 왼쪽으로 도세요."
+    },
+    {
+     "speaker": "A",
+     "en": "Thank you!",
+     "ko": "고맙습니다!"
+    },
+    {
+     "speaker": "B",
+     "en": "Be careful. Don't run!",
+     "ko": "조심하세요. 뛰지 마세요!"
+    }
+   ]
+  },
+  {
+   "unit": 19,
+   "title": "The cat is under the table",
+   "grammar": {
+    "pattern": "in / on / at / under / next to",
+    "explainKo": "위치를 말하는 단어예요. in(~안에), on(~위에, 붙어서), at(~에, 한 지점), under(~아래에), next to(~옆에).",
+    "examples": [
+     {
+      "en": "The cat is under the table.",
+      "ko": "고양이가 탁자 아래에 있어요."
+     },
+     {
+      "en": "My bag is on the chair.",
+      "ko": "제 가방은 의자 위에 있어요."
+     },
+     {
+      "en": "I am at the station.",
+      "ko": "저는 역에 있어요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "I am at home.",
+      "wrong": "I am in home.",
+      "ko": "저는 집에 있어요."
+     },
+     {
+      "right": "She lives in Seoul.",
+      "wrong": "She lives on Seoul.",
+      "ko": "그녀는 서울에 살아요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0181",
+     "en": "under",
+     "ko": "~아래에",
+     "pos": "preposition",
+     "sentence": {
+      "en": "The cat is under the table.",
+      "ko": "고양이가 탁자 아래에 있어요."
+     }
+    },
+    {
+     "id": "w0182",
+     "en": "next to",
+     "ko": "~옆에",
+     "pos": "preposition",
+     "sentence": {
+      "en": "The bank is next to the park.",
+      "ko": "은행은 공원 옆에 있어요."
+     }
+    },
+    {
+     "id": "w0183",
+     "en": "key",
+     "ko": "열쇠",
+     "pos": "noun",
+     "sentence": {
+      "en": "The keys are in my bag.",
+      "ko": "열쇠는 제 가방 안에 있어요."
+     },
+     "form": "keys"
+    },
+    {
+     "id": "w0184",
+     "en": "station",
+     "ko": "역",
+     "pos": "noun",
+     "sentence": {
+      "en": "I am at the station.",
+      "ko": "저는 역에 있어요."
+     }
+    },
+    {
+     "id": "w0185",
+     "en": "kitchen",
+     "ko": "부엌",
+     "pos": "noun",
+     "sentence": {
+      "en": "Mom is in the kitchen.",
+      "ko": "엄마는 부엌에 계세요."
+     }
+    },
+    {
+     "id": "w0186",
+     "en": "bed",
+     "ko": "침대",
+     "pos": "noun",
+     "sentence": {
+      "en": "My phone is on the bed.",
+      "ko": "제 휴대폰은 침대 위에 있어요."
+     }
+    },
+    {
+     "id": "w0187",
+     "en": "floor",
+     "ko": "바닥",
+     "pos": "noun",
+     "sentence": {
+      "en": "The bag is on the floor.",
+      "ko": "가방이 바닥에 있어요."
+     }
+    },
+    {
+     "id": "w0188",
+     "en": "wall",
+     "ko": "벽",
+     "pos": "noun",
+     "sentence": {
+      "en": "The picture is on the wall.",
+      "ko": "그림이 벽에 걸려 있어요."
+     }
+    },
+    {
+     "id": "w0189",
+     "en": "bathroom",
+     "ko": "화장실",
+     "pos": "noun",
+     "sentence": {
+      "en": "Where is the bathroom?",
+      "ko": "화장실이 어디예요?"
+     }
+    },
+    {
+     "id": "w0190",
+     "en": "office",
+     "ko": "사무실",
+     "pos": "noun",
+     "sentence": {
+      "en": "My father is in his office.",
+      "ko": "아빠는 사무실에 계세요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Where are my keys?",
+     "ko": "내 열쇠 어디 있지?"
+    },
+    {
+     "speaker": "B",
+     "en": "They are on the table.",
+     "ko": "탁자 위에 있어."
+    },
+    {
+     "speaker": "A",
+     "en": "No, they aren't.",
+     "ko": "아니, 없는데."
+    },
+    {
+     "speaker": "B",
+     "en": "Look! They are under your bag.",
+     "ko": "봐! 네 가방 아래에 있어."
+    }
+   ]
+  },
+  {
+   "unit": 20,
+   "title": "Where do you live?",
+   "grammar": {
+    "pattern": "who / what / where / when / why",
+    "explainKo": "궁금한 것을 물을 때 문장 맨 앞에 써요. who(누구), what(무엇), where(어디), when(언제), why(왜). 그 뒤는 be동사 질문(is she ~?)이나 do 질문(do you ~?) 순서예요.",
+    "examples": [
+     {
+      "en": "What is your name?",
+      "ko": "이름이 뭐예요?"
+     },
+     {
+      "en": "Where do you live?",
+      "ko": "어디 살아요?"
+     },
+     {
+      "en": "Why are you sad?",
+      "ko": "왜 슬퍼요?"
+     }
+    ],
+    "fixes": [
+     {
+      "right": "Where do you live?",
+      "wrong": "Where you live?",
+      "ko": "어디 살아요?"
+     },
+     {
+      "right": "What does she want?",
+      "wrong": "What does she wants?",
+      "ko": "그녀는 뭘 원해요?"
+     },
+     {
+      "right": "Who is that man?",
+      "wrong": "Who are that man?",
+      "ko": "저 남자는 누구예요?"
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0191",
+     "en": "what",
+     "ko": "무엇",
+     "pos": "pronoun",
+     "sentence": {
+      "en": "What is this?",
+      "ko": "이게 뭐예요?"
+     }
+    },
+    {
+     "id": "w0192",
+     "en": "where",
+     "ko": "어디",
+     "pos": "adverb",
+     "sentence": {
+      "en": "Where is the station?",
+      "ko": "역이 어디예요?"
+     }
+    },
+    {
+     "id": "w0193",
+     "en": "when",
+     "ko": "언제",
+     "pos": "adverb",
+     "sentence": {
+      "en": "When is your birthday?",
+      "ko": "생일이 언제예요?"
+     }
+    },
+    {
+     "id": "w0194",
+     "en": "who",
+     "ko": "누구",
+     "pos": "pronoun",
+     "sentence": {
+      "en": "Who is she?",
+      "ko": "그녀는 누구예요?"
+     }
+    },
+    {
+     "id": "w0195",
+     "en": "why",
+     "ko": "왜",
+     "pos": "adverb",
+     "sentence": {
+      "en": "Why are you sad?",
+      "ko": "왜 슬퍼요?"
+     }
+    },
+    {
+     "id": "w0196",
+     "en": "sad",
+     "ko": "슬픈",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I am sad today.",
+      "ko": "저는 오늘 슬퍼요."
+     }
+    },
+    {
+     "id": "w0197",
+     "en": "birthday",
+     "ko": "생일",
+     "pos": "noun",
+     "sentence": {
+      "en": "Happy birthday!",
+      "ko": "생일 축하해요!"
+     }
+    },
+    {
+     "id": "w0198",
+     "en": "favorite",
+     "ko": "가장 좋아하는",
+     "pos": "adjective",
+     "sentence": {
+      "en": "What is your favorite food?",
+      "ko": "가장 좋아하는 음식이 뭐예요?"
+     }
+    },
+    {
+     "id": "w0199",
+     "en": "food",
+     "ko": "음식",
+     "pos": "noun",
+     "sentence": {
+      "en": "I like Korean food.",
+      "ko": "저는 한국 음식을 좋아해요."
+     }
+    },
+    {
+     "id": "w0200",
+     "en": "color",
+     "ko": "색",
+     "pos": "noun",
+     "sentence": {
+      "en": "What color is your car?",
+      "ko": "당신 차는 무슨 색이에요?"
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "When is your birthday?",
+     "ko": "생일이 언제예요?"
+    },
+    {
+     "speaker": "B",
+     "en": "It's in May. Why?",
+     "ko": "5월이에요. 왜요?"
+    },
+    {
+     "speaker": "A",
+     "en": "What is your favorite food?",
+     "ko": "가장 좋아하는 음식이 뭐예요?"
+    },
+    {
+     "speaker": "B",
+     "en": "I like pizza!",
+     "ko": "피자 좋아해요!"
+    }
+   ]
+  },
+  {
+   "unit": 21,
+   "title": "I was tired yesterday",
+   "grammar": {
+    "pattern": "was / were",
+    "explainKo": "지난 일을 말할 때 am, is는 was, are는 were로 바꿔요. 부정은 wasn't, weren't, 물어볼 때는 Was, Were를 앞으로 보내요.",
+    "examples": [
+     {
+      "en": "I was tired yesterday.",
+      "ko": "저는 어제 피곤했어요."
+     },
+     {
+      "en": "They were at home.",
+      "ko": "그들은 집에 있었어요."
+     },
+     {
+      "en": "Were you busy?",
+      "ko": "바빴어요?"
+     }
+    ],
+    "fixes": [
+     {
+      "right": "They were at home.",
+      "wrong": "They was at home.",
+      "ko": "그들은 집에 있었어요."
+     },
+     {
+      "right": "I was sick yesterday.",
+      "wrong": "I am sick yesterday.",
+      "ko": "저는 어제 아팠어요."
+     },
+     {
+      "right": "Was she happy?",
+      "wrong": "Were she happy?",
+      "ko": "그녀는 행복했어요?"
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0201",
+     "en": "yesterday",
+     "ko": "어제",
+     "pos": "adverb",
+     "sentence": {
+      "en": "I was tired yesterday.",
+      "ko": "저는 어제 피곤했어요."
+     }
+    },
+    {
+     "id": "w0202",
+     "en": "last",
+     "ko": "지난",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I was busy last week.",
+      "ko": "저는 지난주에 바빴어요."
+     }
+    },
+    {
+     "id": "w0203",
+     "en": "week",
+     "ko": "주, 일주일",
+     "pos": "noun",
+     "sentence": {
+      "en": "I am busy this week.",
+      "ko": "저는 이번 주에 바빠요."
+     }
+    },
+    {
+     "id": "w0204",
+     "en": "weather",
+     "ko": "날씨",
+     "pos": "noun",
+     "sentence": {
+      "en": "The weather was nice.",
+      "ko": "날씨가 좋았어요."
+     }
+    },
+    {
+     "id": "w0205",
+     "en": "party",
+     "ko": "파티",
+     "pos": "noun",
+     "sentence": {
+      "en": "The party was great.",
+      "ko": "파티가 정말 좋았어요."
+     }
+    },
+    {
+     "id": "w0206",
+     "en": "fun",
+     "ko": "재미있는",
+     "pos": "adjective",
+     "sentence": {
+      "en": "The movie was fun.",
+      "ko": "영화가 재미있었어요."
+     }
+    },
+    {
+     "id": "w0207",
+     "en": "ago",
+     "ko": "~전에",
+     "pos": "adverb",
+     "sentence": {
+      "en": "I was there two days ago.",
+      "ko": "저는 이틀 전에 거기 있었어요."
+     }
+    },
+    {
+     "id": "w0208",
+     "en": "there",
+     "ko": "거기에",
+     "pos": "adverb",
+     "sentence": {
+      "en": "Were you there?",
+      "ko": "거기 있었어요?"
+     }
+    },
+    {
+     "id": "w0209",
+     "en": "day",
+     "ko": "날, 하루",
+     "pos": "noun",
+     "sentence": {
+      "en": "It was a good day.",
+      "ko": "좋은 하루였어요."
+     }
+    },
+    {
+     "id": "w0210",
+     "en": "trip",
+     "ko": "여행",
+     "pos": "noun",
+     "sentence": {
+      "en": "How was your trip?",
+      "ko": "여행 어땠어요?"
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "How was your trip?",
+     "ko": "여행 어땠어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "It was great!",
+     "ko": "정말 좋았어요!"
+    },
+    {
+     "speaker": "A",
+     "en": "Was the weather nice?",
+     "ko": "날씨 좋았어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Yes, it was sunny every day.",
+     "ko": "네, 매일 맑았어요."
+    }
+   ]
+  },
+  {
+   "unit": 22,
+   "title": "I visited my grandmother",
+   "grammar": {
+    "pattern": "동사-ed / 불규칙 과거 / didn't / Did ~?",
+    "explainKo": "지난 일은 보통 동사 끝에 ed를 붙여요(play → played, study → studied). go → went, eat → ate, see → saw, buy → bought처럼 모양이 바뀌는 동사도 있어요. 부정은 didn't, 물어볼 때는 Did를 쓰고 뒤의 동사는 원래 모양이에요.",
+    "examples": [
+     {
+      "en": "I played soccer yesterday.",
+      "ko": "저는 어제 축구를 했어요."
+     },
+     {
+      "en": "She went to Busan.",
+      "ko": "그녀는 부산에 갔어요."
+     },
+     {
+      "en": "Did you eat lunch?",
+      "ko": "점심 먹었어요?"
+     }
+    ],
+    "fixes": [
+     {
+      "right": "She went to Busan.",
+      "wrong": "She goed to Busan.",
+      "ko": "그녀는 부산에 갔어요."
+     },
+     {
+      "right": "Did you eat lunch?",
+      "wrong": "Did you ate lunch?",
+      "ko": "점심 먹었어요?"
+     },
+     {
+      "right": "I didn't see him.",
+      "wrong": "I didn't saw him.",
+      "ko": "저는 그를 못 봤어요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0211",
+     "en": "buy",
+     "ko": "사다 (과거: bought)",
+     "pos": "verb",
+     "sentence": {
+      "en": "I bought a new bag.",
+      "ko": "저는 새 가방을 샀어요."
+     },
+     "form": "bought"
+    },
+    {
+     "id": "w0212",
+     "en": "visit",
+     "ko": "방문하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "We visited my grandmother.",
+      "ko": "우리는 할머니 댁에 갔어요."
+     },
+     "form": "visited"
+    },
+    {
+     "id": "w0213",
+     "en": "grandmother",
+     "ko": "할머니",
+     "pos": "noun",
+     "sentence": {
+      "en": "My grandmother is kind.",
+      "ko": "우리 할머니는 다정하세요."
+     }
+    },
+    {
+     "id": "w0214",
+     "en": "lunch",
+     "ko": "점심",
+     "pos": "noun",
+     "sentence": {
+      "en": "Did you eat lunch?",
+      "ko": "점심 먹었어요?"
+     }
+    },
+    {
+     "id": "w0215",
+     "en": "finish",
+     "ko": "끝내다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I finished my homework.",
+      "ko": "저는 숙제를 끝냈어요."
+     },
+     "form": "finished"
+    },
+    {
+     "id": "w0216",
+     "en": "homework",
+     "ko": "숙제",
+     "pos": "noun",
+     "sentence": {
+      "en": "I have a lot of homework.",
+      "ko": "저는 숙제가 많아요."
+     }
+    },
+    {
+     "id": "w0217",
+     "en": "lose",
+     "ko": "잃어버리다 (과거: lost)",
+     "pos": "verb",
+     "sentence": {
+      "en": "I lost my phone.",
+      "ko": "저는 휴대폰을 잃어버렸어요."
+     },
+     "form": "lost"
+    },
+    {
+     "id": "w0218",
+     "en": "find",
+     "ko": "찾다 (과거: found)",
+     "pos": "verb",
+     "sentence": {
+      "en": "I found my keys.",
+      "ko": "저는 열쇠를 찾았어요."
+     },
+     "form": "found"
+    },
+    {
+     "id": "w0219",
+     "en": "tell",
+     "ko": "말하다 (과거: told)",
+     "pos": "verb",
+     "sentence": {
+      "en": "She told me the news.",
+      "ko": "그녀가 그 소식을 말해 줬어요."
+     },
+     "form": "told"
+    },
+    {
+     "id": "w0220",
+     "en": "news",
+     "ko": "소식, 뉴스",
+     "pos": "noun",
+     "sentence": {
+      "en": "That is good news.",
+      "ko": "좋은 소식이네요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "What did you do yesterday?",
+     "ko": "어제 뭐 했어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "I visited my grandmother.",
+     "ko": "할머니 댁에 갔어요."
+    },
+    {
+     "speaker": "A",
+     "en": "Did you have fun?",
+     "ko": "재미있었어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Yes. We ate lunch together.",
+     "ko": "네. 같이 점심을 먹었어요."
+    }
+   ]
+  },
+  {
+   "unit": 23,
+   "title": "I will call you later",
+   "grammar": {
+    "pattern": "will + 동사 / won't",
+    "explainKo": "앞으로 할 일이나 지금 막 정한 일을 말할 때 will 뒤에 동사를 그대로 써요. I will은 I'll로 줄여요. 부정은 won't(will not)예요.",
+    "examples": [
+     {
+      "en": "I will call you later.",
+      "ko": "나중에 전화할게요."
+     },
+     {
+      "en": "It will rain tomorrow.",
+      "ko": "내일 비가 올 거예요."
+     },
+     {
+      "en": "I won't be late.",
+      "ko": "늦지 않을게요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "It will rain tomorrow.",
+      "wrong": "It will rains tomorrow.",
+      "ko": "내일 비가 올 거예요."
+     },
+     {
+      "right": "I won't be late.",
+      "wrong": "I won't am late.",
+      "ko": "늦지 않을게요."
+     },
+     {
+      "right": "Will you come?",
+      "wrong": "Do you will come?",
+      "ko": "올 거예요?"
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0221",
+     "en": "later",
+     "ko": "나중에",
+     "pos": "adverb",
+     "sentence": {
+      "en": "I will call you later.",
+      "ko": "나중에 전화할게요."
+     }
+    },
+    {
+     "id": "w0222",
+     "en": "soon",
+     "ko": "곧",
+     "pos": "adverb",
+     "sentence": {
+      "en": "See you soon.",
+      "ko": "곧 만나요."
+     }
+    },
+    {
+     "id": "w0223",
+     "en": "next",
+     "ko": "다음의",
+     "pos": "adjective",
+     "sentence": {
+      "en": "I will visit Japan next year.",
+      "ko": "저는 내년에 일본에 갈 거예요."
+     }
+    },
+    {
+     "id": "w0224",
+     "en": "future",
+     "ko": "미래",
+     "pos": "noun",
+     "sentence": {
+      "en": "What will you do in the future?",
+      "ko": "앞으로 뭘 할 거예요?"
+     }
+    },
+    {
+     "id": "w0225",
+     "en": "send",
+     "ko": "보내다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I will send you a message.",
+      "ko": "메시지 보낼게요."
+     }
+    },
+    {
+     "id": "w0226",
+     "en": "message",
+     "ko": "메시지",
+     "pos": "noun",
+     "sentence": {
+      "en": "I got your message.",
+      "ko": "메시지 받았어요."
+     }
+    },
+    {
+     "id": "w0227",
+     "en": "snow",
+     "ko": "눈이 오다",
+     "pos": "verb",
+     "sentence": {
+      "en": "It will snow tomorrow.",
+      "ko": "내일 눈이 올 거예요."
+     }
+    },
+    {
+     "id": "w0228",
+     "en": "forget",
+     "ko": "잊다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I won't forget you.",
+      "ko": "당신을 잊지 않을게요."
+     }
+    },
+    {
+     "id": "w0229",
+     "en": "promise",
+     "ko": "약속하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I promise.",
+      "ko": "약속해요."
+     }
+    },
+    {
+     "id": "w0230",
+     "en": "pay",
+     "ko": "돈을 내다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I will pay for dinner.",
+      "ko": "저녁은 제가 낼게요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "It's cold. It will snow soon.",
+     "ko": "춥다. 곧 눈이 오겠어."
+    },
+    {
+     "speaker": "B",
+     "en": "I'll close the window.",
+     "ko": "내가 창문 닫을게."
+    },
+    {
+     "speaker": "A",
+     "en": "Thanks. I'll make some tea.",
+     "ko": "고마워. 내가 차 끓일게."
+    },
+    {
+     "speaker": "B",
+     "en": "Great!",
+     "ko": "좋아!"
+    }
+   ]
+  },
+  {
+   "unit": 24,
+   "title": "I'm going to travel",
+   "grammar": {
+    "pattern": "am / is / are going to + 동사",
+    "explainKo": "이미 정해 둔 계획을 말할 때 be going to 뒤에 동사를 그대로 써요. I'm going to visit Busan.은 '부산에 갈 계획이에요'라는 뜻이에요.",
+    "examples": [
+     {
+      "en": "I am going to visit Busan.",
+      "ko": "저는 부산에 갈 거예요."
+     },
+     {
+      "en": "She is going to buy a car.",
+      "ko": "그녀는 차를 살 거예요."
+     },
+     {
+      "en": "Are you going to study tonight?",
+      "ko": "오늘 밤에 공부할 거예요?"
+     }
+    ],
+    "fixes": [
+     {
+      "right": "She is going to buy a car.",
+      "wrong": "She going to buy a car.",
+      "ko": "그녀는 차를 살 거예요."
+     },
+     {
+      "right": "We are going to travel.",
+      "wrong": "We are going to traveling.",
+      "ko": "우리는 여행할 거예요."
+     },
+     {
+      "right": "I am going to cook.",
+      "wrong": "I am going cook.",
+      "ko": "저는 요리할 거예요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0231",
+     "en": "tonight",
+     "ko": "오늘 밤",
+     "pos": "adverb",
+     "sentence": {
+      "en": "Are you going to study tonight?",
+      "ko": "오늘 밤에 공부할 거예요?"
+     }
+    },
+    {
+     "id": "w0232",
+     "en": "plan",
+     "ko": "계획",
+     "pos": "noun",
+     "sentence": {
+      "en": "What is your plan?",
+      "ko": "계획이 뭐예요?"
+     }
+    },
+    {
+     "id": "w0233",
+     "en": "travel",
+     "ko": "여행하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "We are going to travel to Jeju.",
+      "ko": "우리는 제주로 여행 갈 거예요."
+     }
+    },
+    {
+     "id": "w0234",
+     "en": "vacation",
+     "ko": "방학, 휴가",
+     "pos": "noun",
+     "sentence": {
+      "en": "My vacation starts tomorrow.",
+      "ko": "제 휴가는 내일 시작해요."
+     }
+    },
+    {
+     "id": "w0235",
+     "en": "rest",
+     "ko": "쉬다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I'm going to rest at home.",
+      "ko": "저는 집에서 쉴 거예요."
+     }
+    },
+    {
+     "id": "w0236",
+     "en": "move",
+     "ko": "이사하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "They are going to move next month.",
+      "ko": "그들은 다음 달에 이사할 거예요."
+     }
+    },
+    {
+     "id": "w0237",
+     "en": "month",
+     "ko": "달, 월",
+     "pos": "noun",
+     "sentence": {
+      "en": "I'm busy this month.",
+      "ko": "저는 이번 달에 바빠요."
+     }
+    },
+    {
+     "id": "w0238",
+     "en": "wedding",
+     "ko": "결혼식",
+     "pos": "noun",
+     "sentence": {
+      "en": "Their wedding is in May.",
+      "ko": "그들의 결혼식은 5월이에요."
+     }
+    },
+    {
+     "id": "w0239",
+     "en": "clean",
+     "ko": "청소하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I'm going to clean my room.",
+      "ko": "저는 방을 청소할 거예요."
+     }
+    },
+    {
+     "id": "w0240",
+     "en": "hotel",
+     "ko": "호텔",
+     "pos": "noun",
+     "sentence": {
+      "en": "We are going to stay at a hotel.",
+      "ko": "우리는 호텔에 묵을 거예요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "What are you going to do this weekend?",
+     "ko": "이번 주말에 뭐 할 거예요?"
+    },
+    {
+     "speaker": "B",
+     "en": "I'm going to clean my house.",
+     "ko": "집 청소를 할 거예요."
+    },
+    {
+     "speaker": "A",
+     "en": "I'm going to travel to Jeju.",
+     "ko": "저는 제주로 여행 갈 거예요."
+    },
+    {
+     "speaker": "B",
+     "en": "Have a good trip!",
+     "ko": "즐거운 여행 하세요!"
+    }
+   ]
+  },
+  {
+   "unit": 25,
+   "title": "I want to learn English",
+   "grammar": {
+    "pattern": "want to + 동사",
+    "explainKo": "'~하고 싶다'는 want to 뒤에 동사를 써요. 물건을 원할 때는 want 뒤에 바로 명사를 써요. he, she일 때는 wants예요.",
+    "examples": [
+     {
+      "en": "I want to learn English.",
+      "ko": "저는 영어를 배우고 싶어요."
+     },
+     {
+      "en": "She wants to be a doctor.",
+      "ko": "그녀는 의사가 되고 싶어 해요."
+     },
+     {
+      "en": "Do you want to go?",
+      "ko": "가고 싶어요?"
+     }
+    ],
+    "fixes": [
+     {
+      "right": "I want to learn English.",
+      "wrong": "I want learn English.",
+      "ko": "저는 영어를 배우고 싶어요."
+     },
+     {
+      "right": "She wants to be a doctor.",
+      "wrong": "She want to be a doctor.",
+      "ko": "그녀는 의사가 되고 싶어 해요."
+     },
+     {
+      "right": "Do you want to eat?",
+      "wrong": "Do you want to eating?",
+      "ko": "먹고 싶어요?"
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0241",
+     "en": "learn",
+     "ko": "배우다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I want to learn English.",
+      "ko": "저는 영어를 배우고 싶어요."
+     }
+    },
+    {
+     "id": "w0242",
+     "en": "become",
+     "ko": "~이 되다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I want to become a teacher.",
+      "ko": "저는 선생님이 되고 싶어요."
+     }
+    },
+    {
+     "id": "w0243",
+     "en": "job",
+     "ko": "직업, 일",
+     "pos": "noun",
+     "sentence": {
+      "en": "I want a new job.",
+      "ko": "저는 새 일자리를 원해요."
+     }
+    },
+    {
+     "id": "w0244",
+     "en": "dream",
+     "ko": "꿈",
+     "pos": "noun",
+     "sentence": {
+      "en": "My dream is to travel.",
+      "ko": "제 꿈은 여행하는 거예요."
+     }
+    },
+    {
+     "id": "w0245",
+     "en": "world",
+     "ko": "세계",
+     "pos": "noun",
+     "sentence": {
+      "en": "I want to travel the world.",
+      "ko": "저는 세계를 여행하고 싶어요."
+     }
+    },
+    {
+     "id": "w0246",
+     "en": "abroad",
+     "ko": "해외에서",
+     "pos": "adverb",
+     "sentence": {
+      "en": "I want to study abroad.",
+      "ko": "저는 해외에서 공부하고 싶어요."
+     }
+    },
+    {
+     "id": "w0247",
+     "en": "rich",
+     "ko": "부유한",
+     "pos": "adjective",
+     "sentence": {
+      "en": "He wants to be rich.",
+      "ko": "그는 부자가 되고 싶어 해요."
+     }
+    },
+    {
+     "id": "w0248",
+     "en": "famous",
+     "ko": "유명한",
+     "pos": "adjective",
+     "sentence": {
+      "en": "She is a famous singer.",
+      "ko": "그녀는 유명한 가수예요."
+     }
+    },
+    {
+     "id": "w0249",
+     "en": "free",
+     "ko": "한가한",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Are you free tonight?",
+      "ko": "오늘 밤 시간 있어요?"
+     }
+    },
+    {
+     "id": "w0250",
+     "en": "together",
+     "ko": "함께",
+     "pos": "adverb",
+     "sentence": {
+      "en": "Let's eat together.",
+      "ko": "같이 먹어요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "What do you want to do?",
+     "ko": "뭐 하고 싶어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "I want to travel the world.",
+     "ko": "세계 여행을 하고 싶어요."
+    },
+    {
+     "speaker": "A",
+     "en": "Where do you want to go first?",
+     "ko": "어디에 제일 먼저 가고 싶어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "I want to go to Paris.",
+     "ko": "파리에 가고 싶어요."
+    }
+   ]
+  },
+  {
+   "unit": 26,
+   "title": "He is taller than me",
+   "grammar": {
+    "pattern": "-er than / more ~ than",
+    "explainKo": "둘을 비교할 때 짧은 형용사는 끝에 er(tall → taller), 긴 형용사는 앞에 more(more expensive)를 붙이고 than을 써요. good → better, bad → worse는 모양이 바뀌어요.",
+    "examples": [
+     {
+      "en": "He is taller than me.",
+      "ko": "그는 저보다 키가 커요."
+     },
+     {
+      "en": "This bag is cheaper than that one.",
+      "ko": "이 가방이 저것보다 싸요."
+     },
+     {
+      "en": "English is more difficult than Korean.",
+      "ko": "영어가 한국어보다 어려워요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "He is taller than me.",
+      "wrong": "He is more tall than me.",
+      "ko": "그는 저보다 키가 커요."
+     },
+     {
+      "right": "This is better than that.",
+      "wrong": "This is gooder than that.",
+      "ko": "이게 저것보다 좋아요."
+     },
+     {
+      "right": "She is older than me.",
+      "wrong": "She is older then me.",
+      "ko": "그녀는 저보다 나이가 많아요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0251",
+     "en": "big",
+     "ko": "큰",
+     "pos": "adjective",
+     "sentence": {
+      "en": "My house is bigger than yours.",
+      "ko": "우리 집이 너희 집보다 커."
+     },
+     "form": "bigger"
+    },
+    {
+     "id": "w0252",
+     "en": "small",
+     "ko": "작은",
+     "pos": "adjective",
+     "sentence": {
+      "en": "This room is small.",
+      "ko": "이 방은 작아요."
+     }
+    },
+    {
+     "id": "w0253",
+     "en": "cheap",
+     "ko": "싼",
+     "pos": "adjective",
+     "sentence": {
+      "en": "This bag is cheaper than that one.",
+      "ko": "이 가방이 저것보다 싸요."
+     },
+     "form": "cheaper"
+    },
+    {
+     "id": "w0254",
+     "en": "expensive",
+     "ko": "비싼",
+     "pos": "adjective",
+     "sentence": {
+      "en": "This phone is very expensive.",
+      "ko": "이 휴대폰은 아주 비싸요."
+     }
+    },
+    {
+     "id": "w0255",
+     "en": "difficult",
+     "ko": "어려운",
+     "pos": "adjective",
+     "sentence": {
+      "en": "English is more difficult than Korean.",
+      "ko": "영어가 한국어보다 어려워요."
+     }
+    },
+    {
+     "id": "w0256",
+     "en": "easy",
+     "ko": "쉬운",
+     "pos": "adjective",
+     "sentence": {
+      "en": "This test is easy.",
+      "ko": "이 시험은 쉬워요."
+     }
+    },
+    {
+     "id": "w0257",
+     "en": "better",
+     "ko": "더 좋은",
+     "pos": "adjective",
+     "sentence": {
+      "en": "This is better than that.",
+      "ko": "이게 저것보다 좋아요."
+     }
+    },
+    {
+     "id": "w0258",
+     "en": "bad",
+     "ko": "나쁜",
+     "pos": "adjective",
+     "sentence": {
+      "en": "The weather is bad today.",
+      "ko": "오늘은 날씨가 나빠요."
+     }
+    },
+    {
+     "id": "w0259",
+     "en": "young",
+     "ko": "어린, 젊은",
+     "pos": "adjective",
+     "sentence": {
+      "en": "My sister is younger than me.",
+      "ko": "제 여동생은 저보다 어려요."
+     },
+     "form": "younger"
+    },
+    {
+     "id": "w0260",
+     "en": "long",
+     "ko": "긴",
+     "pos": "adjective",
+     "sentence": {
+      "en": "Her hair is longer than mine.",
+      "ko": "그녀의 머리가 제 머리보다 길어요."
+     },
+     "form": "longer"
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Which bag do you like?",
+     "ko": "어떤 가방이 좋아요?"
+    },
+    {
+     "speaker": "B",
+     "en": "This one. It's cheaper.",
+     "ko": "이거요. 더 싸요."
+    },
+    {
+     "speaker": "A",
+     "en": "But that one is bigger.",
+     "ko": "하지만 저건 더 커요."
+    },
+    {
+     "speaker": "B",
+     "en": "Hmm, the big one is better.",
+     "ko": "음, 큰 게 더 낫네요."
+    }
+   ]
+  },
+  {
+   "unit": 27,
+   "title": "I have to go now",
+   "grammar": {
+    "pattern": "have to / has to / don't have to",
+    "explainKo": "'~해야 한다'는 have to 뒤에 동사를 써요. he, she일 때는 has to예요. '~하지 않아도 된다'는 don't have to예요. must도 '반드시 ~해야 한다'는 뜻이에요.",
+    "examples": [
+     {
+      "en": "I have to go now.",
+      "ko": "저 이제 가야 해요."
+     },
+     {
+      "en": "She has to work today.",
+      "ko": "그녀는 오늘 일해야 해요."
+     },
+     {
+      "en": "You don't have to pay.",
+      "ko": "돈 안 내도 돼요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "She has to work today.",
+      "wrong": "She have to work today.",
+      "ko": "그녀는 오늘 일해야 해요."
+     },
+     {
+      "right": "I have to go now.",
+      "wrong": "I have to going now.",
+      "ko": "저 이제 가야 해요."
+     },
+     {
+      "right": "You don't have to pay.",
+      "wrong": "You don't has to pay.",
+      "ko": "돈 안 내도 돼요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0261",
+     "en": "must",
+     "ko": "반드시 ~해야 한다",
+     "pos": "verb",
+     "sentence": {
+      "en": "You must stop here.",
+      "ko": "여기서 꼭 멈춰야 해요."
+     }
+    },
+    {
+     "id": "w0262",
+     "en": "stop",
+     "ko": "멈추다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Stop here, please.",
+      "ko": "여기서 세워 주세요."
+     }
+    },
+    {
+     "id": "w0263",
+     "en": "wear",
+     "ko": "입다, 쓰다",
+     "pos": "verb",
+     "sentence": {
+      "en": "You have to wear a coat.",
+      "ko": "코트를 입어야 해요."
+     }
+    },
+    {
+     "id": "w0264",
+     "en": "coat",
+     "ko": "코트, 외투",
+     "pos": "noun",
+     "sentence": {
+      "en": "This coat is warm.",
+      "ko": "이 코트는 따뜻해요."
+     }
+    },
+    {
+     "id": "w0265",
+     "en": "take",
+     "ko": "가져가다, (교통수단을) 타다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Take the bus.",
+      "ko": "버스를 타세요."
+     }
+    },
+    {
+     "id": "w0266",
+     "en": "medicine",
+     "ko": "약",
+     "pos": "noun",
+     "sentence": {
+      "en": "You have to take medicine.",
+      "ko": "약을 먹어야 해요."
+     }
+    },
+    {
+     "id": "w0267",
+     "en": "exam",
+     "ko": "시험",
+     "pos": "noun",
+     "sentence": {
+      "en": "I have to study for the exam.",
+      "ko": "시험공부를 해야 해요."
+     }
+    },
+    {
+     "id": "w0268",
+     "en": "leave",
+     "ko": "떠나다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I have to leave now.",
+      "ko": "이제 떠나야 해요."
+     }
+    },
+    {
+     "id": "w0269",
+     "en": "hurry",
+     "ko": "서두르다",
+     "pos": "verb",
+     "sentence": {
+      "en": "We have to hurry.",
+      "ko": "우리 서둘러야 해요."
+     }
+    },
+    {
+     "id": "w0270",
+     "en": "rule",
+     "ko": "규칙",
+     "pos": "noun",
+     "sentence": {
+      "en": "This is the rule.",
+      "ko": "이게 규칙이에요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Let's watch a movie tonight.",
+     "ko": "오늘 밤에 영화 보자."
+    },
+    {
+     "speaker": "B",
+     "en": "Sorry, I can't. I have to study for the exam.",
+     "ko": "미안, 못 해. 시험공부를 해야 해."
+    },
+    {
+     "speaker": "A",
+     "en": "Oh, when is the exam?",
+     "ko": "아, 시험이 언제야?"
+    },
+    {
+     "speaker": "B",
+     "en": "It's tomorrow. I have to hurry.",
+     "ko": "내일이야. 서둘러야 해."
+    }
+   ]
+  },
+  {
+   "unit": 28,
+   "title": "I like swimming",
+   "grammar": {
+    "pattern": "like / love / enjoy + 동사-ing",
+    "explainKo": "'~하는 것을 좋아하다'는 like, love, enjoy 뒤에 동사-ing를 써요. like to swim처럼 to를 써도 같은 뜻이지만 enjoy 뒤에는 꼭 -ing를 써요.",
+    "examples": [
+     {
+      "en": "I like swimming.",
+      "ko": "저는 수영하는 걸 좋아해요."
+     },
+     {
+      "en": "She enjoys reading books.",
+      "ko": "그녀는 책 읽기를 즐겨요."
+     },
+     {
+      "en": "Do you like cooking?",
+      "ko": "요리하는 거 좋아해요?"
+     }
+    ],
+    "fixes": [
+     {
+      "right": "She enjoys reading books.",
+      "wrong": "She enjoys read books.",
+      "ko": "그녀는 책 읽기를 즐겨요."
+     },
+     {
+      "right": "I like swimming.",
+      "wrong": "I like swim.",
+      "ko": "저는 수영하는 걸 좋아해요."
+     },
+     {
+      "right": "He loves playing games.",
+      "wrong": "He love playing games.",
+      "ko": "그는 게임하는 걸 아주 좋아해요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0271",
+     "en": "enjoy",
+     "ko": "즐기다",
+     "pos": "verb",
+     "sentence": {
+      "en": "She enjoys reading books.",
+      "ko": "그녀는 책 읽기를 즐겨요."
+     },
+     "form": "enjoys"
+    },
+    {
+     "id": "w0272",
+     "en": "hobby",
+     "ko": "취미",
+     "pos": "noun",
+     "sentence": {
+      "en": "What is your hobby?",
+      "ko": "취미가 뭐예요?"
+     }
+    },
+    {
+     "id": "w0273",
+     "en": "game",
+     "ko": "게임",
+     "pos": "noun",
+     "sentence": {
+      "en": "He loves playing games.",
+      "ko": "그는 게임하는 걸 아주 좋아해요."
+     },
+     "form": "games"
+    },
+    {
+     "id": "w0274",
+     "en": "draw",
+     "ko": "그리다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I like drawing.",
+      "ko": "저는 그림 그리는 걸 좋아해요."
+     },
+     "form": "drawing"
+    },
+    {
+     "id": "w0275",
+     "en": "shopping",
+     "ko": "쇼핑",
+     "pos": "noun",
+     "sentence": {
+      "en": "She likes shopping.",
+      "ko": "그녀는 쇼핑을 좋아해요."
+     }
+    },
+    {
+     "id": "w0276",
+     "en": "camping",
+     "ko": "캠핑",
+     "pos": "noun",
+     "sentence": {
+      "en": "We enjoy camping.",
+      "ko": "우리는 캠핑을 즐겨요."
+     }
+    },
+    {
+     "id": "w0277",
+     "en": "fishing",
+     "ko": "낚시",
+     "pos": "noun",
+     "sentence": {
+      "en": "My father likes fishing.",
+      "ko": "우리 아빠는 낚시를 좋아하세요."
+     }
+    },
+    {
+     "id": "w0278",
+     "en": "hiking",
+     "ko": "등산",
+     "pos": "noun",
+     "sentence": {
+      "en": "I go hiking on Sundays.",
+      "ko": "저는 일요일마다 등산 가요."
+     }
+    },
+    {
+     "id": "w0279",
+     "en": "photo",
+     "ko": "사진",
+     "pos": "noun",
+     "sentence": {
+      "en": "I like taking photos.",
+      "ko": "저는 사진 찍는 걸 좋아해요."
+     },
+     "form": "photos"
+    },
+    {
+     "id": "w0280",
+     "en": "hate",
+     "ko": "아주 싫어하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "I hate waiting.",
+      "ko": "저는 기다리는 게 정말 싫어요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "What is your hobby?",
+     "ko": "취미가 뭐예요?"
+    },
+    {
+     "speaker": "B",
+     "en": "I like hiking. How about you?",
+     "ko": "등산을 좋아해요. 당신은요?"
+    },
+    {
+     "speaker": "A",
+     "en": "I enjoy taking photos.",
+     "ko": "저는 사진 찍는 걸 즐겨요."
+    },
+    {
+     "speaker": "B",
+     "en": "Let's go hiking and take photos together!",
+     "ko": "같이 등산 가서 사진 찍어요!"
+    }
+   ]
+  },
+  {
+   "unit": 29,
+   "title": "I stayed home because I was sick",
+   "grammar": {
+    "pattern": "and / but / because / so",
+    "explainKo": "문장을 이어 주는 말이에요. and(그리고), but(하지만), because(왜냐하면, 이유), so(그래서, 결과). because 뒤에는 이유, so 뒤에는 결과가 와요.",
+    "examples": [
+     {
+      "en": "I like tea, but she likes coffee.",
+      "ko": "저는 차를 좋아하지만 그녀는 커피를 좋아해요."
+     },
+     {
+      "en": "I stayed home because I was sick.",
+      "ko": "아파서 집에 있었어요."
+     },
+     {
+      "en": "It was late, so I went to bed.",
+      "ko": "늦어서 잤어요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "We stayed home because it rained.",
+      "wrong": "We stayed home so it rained.",
+      "ko": "비가 와서 우리는 집에 있었어요."
+     },
+     {
+      "right": "I like apples and bananas.",
+      "wrong": "I like apples but bananas.",
+      "ko": "저는 사과와 바나나를 좋아해요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0281",
+     "en": "because",
+     "ko": "왜냐하면, ~때문에",
+     "pos": "conjunction",
+     "sentence": {
+      "en": "I stayed home because I was sick.",
+      "ko": "아파서 집에 있었어요."
+     }
+    },
+    {
+     "id": "w0282",
+     "en": "but",
+     "ko": "하지만",
+     "pos": "conjunction",
+     "sentence": {
+      "en": "I like tea, but she likes coffee.",
+      "ko": "저는 차를 좋아하지만 그녀는 커피를 좋아해요."
+     }
+    },
+    {
+     "id": "w0283",
+     "en": "so",
+     "ko": "그래서",
+     "pos": "conjunction",
+     "sentence": {
+      "en": "It was late, so I went to bed.",
+      "ko": "늦어서 잤어요."
+     }
+    },
+    {
+     "id": "w0284",
+     "en": "and",
+     "ko": "그리고, ~와",
+     "pos": "conjunction",
+     "sentence": {
+      "en": "I like apples and bananas.",
+      "ko": "저는 사과와 바나나를 좋아해요."
+     }
+    },
+    {
+     "id": "w0285",
+     "en": "tea",
+     "ko": "차",
+     "pos": "noun",
+     "sentence": {
+      "en": "Would you like some tea?",
+      "ko": "차 좀 드실래요?"
+     }
+    },
+    {
+     "id": "w0286",
+     "en": "banana",
+     "ko": "바나나",
+     "pos": "noun",
+     "sentence": {
+      "en": "Bananas are yellow.",
+      "ko": "바나나는 노래요."
+     },
+     "form": "bananas"
+    },
+    {
+     "id": "w0287",
+     "en": "headache",
+     "ko": "두통",
+     "pos": "noun",
+     "sentence": {
+      "en": "I have a headache.",
+      "ko": "머리가 아파요."
+     }
+    },
+    {
+     "id": "w0288",
+     "en": "stay",
+     "ko": "머물다",
+     "pos": "verb",
+     "sentence": {
+      "en": "We stayed at a hotel.",
+      "ko": "우리는 호텔에 묵었어요."
+     },
+     "form": "stayed"
+    },
+    {
+     "id": "w0289",
+     "en": "problem",
+     "ko": "문제",
+     "pos": "noun",
+     "sentence": {
+      "en": "No problem!",
+      "ko": "문제없어요!"
+     }
+    },
+    {
+     "id": "w0290",
+     "en": "also",
+     "ko": "또한",
+     "pos": "adverb",
+     "sentence": {
+      "en": "I also like music.",
+      "ko": "저는 음악도 좋아해요."
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Why were you late?",
+     "ko": "왜 늦었어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Because I missed the bus.",
+     "ko": "버스를 놓쳐서요."
+    },
+    {
+     "speaker": "A",
+     "en": "Oh, no problem.",
+     "ko": "아, 괜찮아요."
+    },
+    {
+     "speaker": "B",
+     "en": "Sorry, and thank you.",
+     "ko": "미안하고, 고마워요."
+    }
+   ]
+  },
+  {
+   "unit": 30,
+   "title": "Welcome to Korea!",
+   "grammar": {
+    "pattern": "레벨 1 총정리: 지금 · 지금 하는 중 · 과거 · 미래",
+    "explainKo": "레벨 1에서 배운 문장 모양을 한 번에 정리해요. 지금(I study), 지금 하는 중(I am studying), 과거(I studied), 미래(I will study, I am going to study). 여행에서 바로 쓰는 표현과 함께 연습해요.",
+    "examples": [
+     {
+      "en": "I study English every day.",
+      "ko": "저는 매일 영어를 공부해요."
+     },
+     {
+      "en": "I studied English yesterday.",
+      "ko": "저는 어제 영어를 공부했어요."
+     },
+     {
+      "en": "I will study English tomorrow.",
+      "ko": "저는 내일 영어를 공부할 거예요."
+     }
+    ],
+    "fixes": [
+     {
+      "right": "He studies every day.",
+      "wrong": "He study every day.",
+      "ko": "그는 매일 공부해요."
+     },
+     {
+      "right": "I am studying now.",
+      "wrong": "I studying now.",
+      "ko": "저는 지금 공부하고 있어요."
+     },
+     {
+      "right": "She went to school yesterday.",
+      "wrong": "She goes to school yesterday.",
+      "ko": "그녀는 어제 학교에 갔어요."
+     }
+    ]
+   },
+   "words": [
+    {
+     "id": "w0291",
+     "en": "city",
+     "ko": "도시",
+     "pos": "noun",
+     "sentence": {
+      "en": "Seoul is a big city.",
+      "ko": "서울은 큰 도시예요."
+     }
+    },
+    {
+     "id": "w0292",
+     "en": "country",
+     "ko": "나라",
+     "pos": "noun",
+     "sentence": {
+      "en": "Korea is my country.",
+      "ko": "한국은 제 나라예요."
+     }
+    },
+    {
+     "id": "w0293",
+     "en": "restaurant",
+     "ko": "식당",
+     "pos": "noun",
+     "sentence": {
+      "en": "Let's go to a restaurant.",
+      "ko": "식당에 가요."
+     }
+    },
+    {
+     "id": "w0294",
+     "en": "ticket",
+     "ko": "표, 티켓",
+     "pos": "noun",
+     "sentence": {
+      "en": "Two tickets, please.",
+      "ko": "표 두 장 주세요."
+     },
+     "form": "tickets"
+    },
+    {
+     "id": "w0295",
+     "en": "airport",
+     "ko": "공항",
+     "pos": "noun",
+     "sentence": {
+      "en": "I am at the airport.",
+      "ko": "저는 공항에 있어요."
+     }
+    },
+    {
+     "id": "w0296",
+     "en": "passport",
+     "ko": "여권",
+     "pos": "noun",
+     "sentence": {
+      "en": "Here is my passport.",
+      "ko": "여기 제 여권이에요."
+     }
+    },
+    {
+     "id": "w0297",
+     "en": "menu",
+     "ko": "메뉴",
+     "pos": "noun",
+     "sentence": {
+      "en": "Can I see the menu?",
+      "ko": "메뉴 좀 볼 수 있을까요?"
+     }
+    },
+    {
+     "id": "w0298",
+     "en": "order",
+     "ko": "주문하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Can I order now?",
+      "ko": "지금 주문해도 될까요?"
+     }
+    },
+    {
+     "id": "w0299",
+     "en": "bill",
+     "ko": "계산서",
+     "pos": "noun",
+     "sentence": {
+      "en": "The bill, please.",
+      "ko": "계산서 주세요."
+     }
+    },
+    {
+     "id": "w0300",
+     "en": "welcome",
+     "ko": "환영하다",
+     "pos": "verb",
+     "sentence": {
+      "en": "Welcome to Korea!",
+      "ko": "한국에 오신 걸 환영해요!"
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "en": "Welcome! Are you ready to order?",
+     "ko": "어서 오세요! 주문하시겠어요?"
+    },
+    {
+     "speaker": "B",
+     "en": "Yes. Can I see the menu again?",
+     "ko": "네. 메뉴 다시 볼 수 있을까요?"
+    },
+    {
+     "speaker": "A",
+     "en": "Sure. Here you are.",
+     "ko": "그럼요. 여기 있어요."
+    },
+    {
+     "speaker": "B",
+     "en": "Thank you. I'll have the chicken.",
+     "ko": "고맙습니다. 치킨으로 할게요."
+    }
+   ]
   }
  ]
 }
