@@ -3,6 +3,8 @@ package com.yhoh.malhaevoca.data
 import android.content.Context
 import com.yhoh.malhaevoca.learn.Area
 import com.yhoh.malhaevoca.learn.AreaScore
+import androidx.room.withTransaction
+import com.yhoh.malhaevoca.learn.CourseSnapshot
 import com.yhoh.malhaevoca.learn.Curriculum
 import com.yhoh.malhaevoca.learn.DueItem
 import com.yhoh.malhaevoca.learn.ItemKind
@@ -12,7 +14,8 @@ import java.time.LocalDate
 
 /** 학습 자료(assets)와 학습 기록(Room)을 한곳에서 다룬다 */
 class StudyRepository(context: Context) {
-    private val dao = StudyDatabase.get(context).dao()
+    private val db = StudyDatabase.get(context)
+    private val dao = db.dao()
     val settings = Settings(context.applicationContext)
 
     val curriculum: Curriculum = context.assets.open("curriculum/level1.json")
@@ -53,4 +56,33 @@ class StudyRepository(context: Context) {
     }
 
     suspend fun setStarred(itemId: String, starred: Boolean) = dao.setStarred(itemId, starred)
+
+    // ---------- 이어 하기 ----------
+
+    fun loadSnapshot(): CourseSnapshot? = settings.courseSnapshot?.let { CourseSnapshot.fromJson(it) }
+    fun saveSnapshot(snapshot: CourseSnapshot?) {
+        settings.courseSnapshot = snapshot?.toJson()
+    }
+
+    // ---------- 백업 ----------
+
+    suspend fun exportBackup(): String =
+        BackupData(dao.allItemsOnce(), dao.allDaysOnce(), dao.allLogsOnce(), settings.currentUnit).toJson()
+
+    /** 백업 파일 내용으로 지금 기록을 모두 바꾼다 */
+    suspend fun importBackup(json: String): BackupData {
+        val data = BackupData.fromJson(json)
+        db.withTransaction {
+            dao.deleteAllItems()
+            dao.deleteAllDays()
+            dao.deleteAllLogs()
+            dao.insertItems(data.items)
+            dao.insertDays(data.days)
+            // 기록 id는 새로 매긴다
+            dao.insertLogs(data.logs.map { it.copy(id = 0) })
+        }
+        settings.currentUnit = data.currentUnit
+        settings.courseSnapshot = null
+        return data
+    }
 }

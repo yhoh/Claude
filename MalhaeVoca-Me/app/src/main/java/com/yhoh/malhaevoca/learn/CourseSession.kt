@@ -17,6 +17,14 @@ class CourseSession(steps: List<Step>) {
     private val scores = mutableMapOf<Area, AreaScore>()
     private val answeredItems = mutableSetOf<String>()
 
+    /** 지나온 화면마다 답 (소개 카드는 null). 앱을 닫았다가 이어 할 때 그대로 다시 재생한다 */
+    private val _history = mutableListOf<Boolean?>()
+    val history: List<Boolean?> get() = _history.toList()
+
+    /** 현재 문제에 답했지만 아직 "다음"을 누르지 않았으면 그 답 */
+    var pendingAnswer: Boolean? = null
+        private set
+
     var index: Int = 0
         private set
 
@@ -40,9 +48,33 @@ class CourseSession(steps: List<Step>) {
             }
         }
         q.itemId?.let { answeredItems += it }
+        pendingAnswer = correct
     }
 
     fun next() {
-        if (!finished) index++
+        if (finished) return
+        _history += pendingAnswer
+        pendingAnswer = null
+        index++
+    }
+
+    companion object {
+        /**
+         * 저장해 둔 진행 기록으로 코스를 되살린다.
+         * 같은 문제 목록에 지나온 답을 차례대로 다시 넣고, 답만 하고 넘어가지 않은 문제는 넘긴다.
+         */
+        fun replay(steps: List<Step>, history: List<Boolean?>, pending: Boolean?): CourseSession {
+            val s = CourseSession(steps)
+            for (answer in history) {
+                if (s.finished) break
+                if (answer != null && s.current is Question) s.answer(answer)
+                s.next()
+            }
+            if (pending != null && !s.finished && s.current is Question) {
+                s.answer(pending)
+                s.next()
+            }
+            return s
+        }
     }
 }

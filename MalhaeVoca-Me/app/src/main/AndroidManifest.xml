@@ -3,6 +3,9 @@
 
     <!-- 단어 퀴즈에서 문장을 말하면 음성 인식으로 채점 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 매일 학습 알림 (안드로이드 13 이상에서 필요), 재부팅 뒤 알림 다시 예약 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- 안드로이드 11 이상에서 휴대폰의 TTS(문장 읽어 주기) 엔진을 찾으려면 필요 -->
     <queries>
@@ -30,6 +33,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".reminder.ReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".reminder.RescheduleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

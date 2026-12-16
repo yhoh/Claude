@@ -33,11 +33,17 @@ import java.time.LocalDate
 
 /** 오늘 탭: 현재 유닛과 코스 시작 버튼 */
 @Composable
-fun TodayScreen(vm: StudyViewModel, onStartCourse: (reviewOnly: Boolean) -> Unit, onOpenSettings: () -> Unit) {
+fun TodayScreen(
+    vm: StudyViewModel,
+    onStartCourse: (reviewOnly: Boolean) -> Unit,
+    onResume: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val items by vm.items.collectAsStateWithLifecycle()
     val days by vm.studyDays.collectAsStateWithLifecycle()
     val ttsState by vm.speaker.state.collectAsStateWithLifecycle()
+    val resumable by vm.resumable.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val now = System.currentTimeMillis()
@@ -76,6 +82,24 @@ fun TodayScreen(vm: StudyViewModel, onStartCourse: (reviewOnly: Boolean) -> Unit
             Spacer(Modifier.height(16.dp))
         }
 
+        resumable?.let { snap ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        if (snap.unit != null) "유닛 ${snap.unit} 코스를 하던 중이에요" else "복습을 하던 중이에요",
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text("${snap.history.size + (if (snap.pending != null) 1 else 0)}개 화면까지 했어요. 이어서 할 수 있어요.")
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = onResume, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("▶ 이어 하기") }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp)) {
                 Text(
@@ -95,7 +119,13 @@ fun TodayScreen(vm: StudyViewModel, onStartCourse: (reviewOnly: Boolean) -> Unit
                 }
                 if (!allDone) {
                     Button(onClick = { onStartCourse(false) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                        Text(if (doneToday) "다음 유닛 미리 하기" else "오늘의 코스 시작")
+                        Text(
+                            when {
+                                resumable != null -> "처음부터 새로 시작"
+                                doneToday -> "다음 유닛 미리 하기"
+                                else -> "오늘의 코스 시작"
+                            },
+                        )
                     }
                 }
                 Spacer(Modifier.height(8.dp))
