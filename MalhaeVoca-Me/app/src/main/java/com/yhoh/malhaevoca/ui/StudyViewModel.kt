@@ -10,6 +10,14 @@ import com.yhoh.malhaevoca.learn.Area
 import com.yhoh.malhaevoca.learn.AreaScore
 import com.yhoh.malhaevoca.learn.CourseBuilder
 import com.yhoh.malhaevoca.learn.CourseSession
+import com.yhoh.malhaevoca.learn.CourseSnapshot
+import com.yhoh.malhaevoca.learn.DueItem
+import com.yhoh.malhaevoca.learn.Step
+import com.yhoh.malhaevoca.reminder.ReminderScheduler
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.random.Random
 import com.yhoh.malhaevoca.learn.Question
 import com.yhoh.malhaevoca.speech.Listener
 import com.yhoh.malhaevoca.speech.Speaker
@@ -21,7 +29,14 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /** 설정 화면과 오늘 화면에 보여 줄 값 */
-data class SettingsState(val currentUnit: Int, val maxReview: Int, val speechRate: Float)
+data class SettingsState(
+    val currentUnit: Int,
+    val maxReview: Int,
+    val speechRate: Float,
+    val reminderEnabled: Boolean,
+    val reminderHour: Int,
+    val reminderMinute: Int,
+)
 
 /**
  * 진행 중인 코스. session은 안에서 바뀌므로 rev를 올려서 화면을 다시 그린다.
@@ -30,7 +45,12 @@ data class SettingsState(val currentUnit: Int, val maxReview: Int, val speechRat
 data class CourseUi(
     val session: CourseSession,
     val unit: Int?,
+    /** 공부 시간 계산 기준 (이어 할 때는 이전에 공부한 시간만큼 앞당긴다) */
     val startedAt: Long,
+    /** 이어 하기용 저장 재료 */
+    val seed: Long,
+    val due: List<DueItem>,
+    val weakArea: Area?,
     val rev: Int = 0,
     /** 코스를 마쳤을 때의 결과 */
     val result: Map<Area, AreaScore>? = null,
@@ -41,7 +61,6 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
     val curriculum = repo.curriculum
     val speaker = Speaker(app)
     val listener = Listener(app)
-    private val builder = CourseBuilder(curriculum)
 
     val items: StateFlow<List<ReviewItem>> =
         repo.items.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -56,7 +75,23 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
 
     val lastUnit: Int get() = curriculum.lessons.maxOf { it.unit }
 
-    private fun readSettings() = repo.settings.let { SettingsState(it.currentUnit, it.maxReview, it.speechRate) }
+    private fun readSettings() = repo.settings.let {
+        SettingsState(it.currentUnit, it.maxReview, it.speechRate, it.reminderEnabled, it.reminderHour, it.reminderMinute)
+    }
+
+    /** 이어 할 수 있는 코스 (오늘 시작한 것만) */
+    private val _resumable = MutableStateFlow(loadTodaySnapshot())
+    val resumable: StateFlow<CourseSnapshot?> = _resumable
+
+    private fun loadTodaySnapshot(): CourseSnapshot? {
+        val snap = repo.loadSnapshot() ?: return null
+        if (snap.date != LocalDate.now().toString()) {
+            // 지난날 코스는 버린다 (답한 문제의 복습 기록은 이미 저장돼 있다)
+            repo.saveSnapshot(null)
+            return null
+        }
+        return snap
+    }
 
     // ---------- 코스 ----------
 
@@ -66,11 +101,50 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
             val now = System.currentTimeMillis()
             val due = repo.dueItems(now)
             val weak = repo.weakArea()
-            val unit = _settings.value.currentUnit
-            val lesson = curriculum.lesson(unit)
-            val steps = if (reviewOnly || lesson == null) builder.buildReviewOnly(due, weak) else builder.build(lesson, due, weak)
-            _course.value = CourseUi(CourseSession(steps), if (reviewOnly || lesson == null) null else unit, now)
+            val unit = _settings.value.currentUnit.takeIf { !reviewOnly && curriculum.lesson(it) != null }
+            val seed = Random.nextLong()
+            val steps = buildSteps(seed, unit, due, weak)
+            _course.value = CourseUi(CourseSession(steps), unit, now, seed, due, weak)
+            saveSnapshot()
         }
+    }
+
+    /** 앱을 닫기 전에 하던 코스를 이어 한다 */
+    fun resumeCourse() {
+        val snap = _resumable.value ?: return
+        val steps = buildSteps(snap.seed, snap.unit, snap.due, snap.weakArea)
+        val session = CourseSession.replay(steps, snap.history, snap.pending)
+        _course.value = CourseUi(
+            session, snap.unit, System.currentTimeMillis() - snap.elapsedMs, snap.seed, snap.due, snap.weakArea,
+        )
+        if (session.finished) next()
+    }
+
+    /** 같은 씨앗이면 언제 만들어도 같은 문제 목록이 나온다 */
+    private fun buildSteps(seed: Long, unit: Int?, due: List<DueItem>, weak: Area?): List<Step> {
+        val builder = CourseBuilder(curriculum, Random(seed))
+        val lesson = unit?.let { curriculum.lesson(it) }
+        return if (lesson == null) builder.buildReviewOnly(due, weak) else builder.build(lesson, due, weak)
+    }
+
+    private fun saveSnapshot() {
+        val ui = _course.value ?: return
+        val snap = if (ui.session.finished || ui.result != null) {
+            null
+        } else {
+            CourseSnapshot(
+                date = LocalDate.now().toString(),
+                seed = ui.seed,
+                unit = ui.unit,
+                due = ui.due,
+                weakArea = ui.weakArea,
+                elapsedMs = System.currentTimeMillis() - ui.startedAt,
+                history = ui.session.history,
+                pending = ui.session.pendingAnswer,
+            )
+        }
+        repo.saveSnapshot(snap)
+        _resumable.value = snap
     }
 
     /** 현재 문제에 답했다 */
@@ -80,6 +154,7 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
         val answeredBefore = q.itemId?.let { ui.session.alreadyAnswered(it) } ?: false
         ui.session.answer(correct)
         _course.value = ui.copy(rev = ui.rev + 1)
+        saveSnapshot()
         viewModelScope.launch {
             repo.recordAnswer(q, correct, answeredBefore, System.currentTimeMillis())
         }
@@ -91,10 +166,13 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
         ui.session.next()
         if (!ui.session.finished) {
             _course.value = ui.copy(rev = ui.rev + 1)
+            saveSnapshot()
             return
         }
         val scores = ui.session.areaScores
         _course.value = ui.copy(rev = ui.rev + 1, result = scores)
+        repo.saveSnapshot(null)
+        _resumable.value = null
         viewModelScope.launch {
             val seconds = (System.currentTimeMillis() - ui.startedAt) / 1000
             repo.finishCourse(LocalDate.now(), seconds, ui.unit, scores)
@@ -106,7 +184,9 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** 코스 화면을 닫는다. 끝내지 않은 코스는 저장돼 있어서 오늘 탭에서 이어 할 수 있다 */
     fun closeCourse() {
+        saveSnapshot()
         speaker.stop()
         listener.reset()
         _course.value = null
@@ -145,6 +225,57 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
     fun setSpeechRate(rate: Float) {
         repo.settings.speechRate = rate
         _settings.value = readSettings()
+    }
+
+    fun setReminder(enabled: Boolean, hour: Int, minute: Int) {
+        repo.settings.reminderEnabled = enabled
+        repo.settings.reminderHour = hour
+        repo.settings.reminderMinute = minute
+        _settings.value = readSettings()
+        ReminderScheduler.schedule(getApplication())
+    }
+
+    // ---------- 백업 ----------
+
+    /** 결과 안내 문구 (화면에 잠깐 보여 준다) */
+    private val _notice = MutableStateFlow<String?>(null)
+    val notice: StateFlow<String?> = _notice
+    fun clearNotice() {
+        _notice.value = null
+    }
+
+    fun exportBackup(uri: Uri) {
+        viewModelScope.launch {
+            _notice.value = try {
+                val json = repo.exportBackup()
+                withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use {
+                        it.write(json.toByteArray(Charsets.UTF_8))
+                    } ?: error("파일을 열 수 없어요")
+                }
+                "백업 파일을 저장했어요."
+            } catch (e: Exception) {
+                "백업 저장에 실패했어요: ${e.message}"
+            }
+        }
+    }
+
+    fun importBackup(uri: Uri) {
+        viewModelScope.launch {
+            _notice.value = try {
+                val json = withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openInputStream(uri)?.use {
+                        it.readBytes().toString(Charsets.UTF_8)
+                    } ?: error("파일을 열 수 없어요")
+                }
+                val data = repo.importBackup(json)
+                _settings.value = readSettings()
+                _resumable.value = null
+                "기록을 가져왔어요. 배운 항목 ${data.items.size}개, 학습한 날 ${data.days.size}일."
+            } catch (e: Exception) {
+                "가져오기에 실패했어요: ${e.message}"
+            }
+        }
     }
 
     override fun onCleared() {

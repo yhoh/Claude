@@ -21,7 +21,27 @@ class Settings(context: Context) {
         get() = prefs.getFloat(KEY_RATE, 1.0f)
         set(value) = prefs.edit().putFloat(KEY_RATE, value).apply()
 
+    /** 매일 학습 알림 */
+    var reminderEnabled: Boolean
+        get() = prefs.getBoolean(KEY_REMINDER_ON, false)
+        set(value) = prefs.edit().putBoolean(KEY_REMINDER_ON, value).apply()
+    var reminderHour: Int
+        get() = prefs.getInt(KEY_REMINDER_HOUR, 20)
+        set(value) = prefs.edit().putInt(KEY_REMINDER_HOUR, value).apply()
+    var reminderMinute: Int
+        get() = prefs.getInt(KEY_REMINDER_MINUTE, 0)
+        set(value) = prefs.edit().putInt(KEY_REMINDER_MINUTE, value).apply()
+
+    /** 진행 중인 코스 (CourseSnapshot JSON). 없으면 null */
+    var courseSnapshot: String?
+        get() = prefs.getString(KEY_SNAPSHOT, null)
+        set(value) = prefs.edit().apply { if (value == null) remove(KEY_SNAPSHOT) else putString(KEY_SNAPSHOT, value) }.apply()
+
     companion object {
+        private const val KEY_REMINDER_ON = "reminder_on"
+        private const val KEY_REMINDER_HOUR = "reminder_hour"
+        private const val KEY_REMINDER_MINUTE = "reminder_minute"
+        private const val KEY_SNAPSHOT = "course_snapshot"
         private const val KEY_UNIT = "current_unit"
         private const val KEY_MAX_REVIEW = "max_review"
         private const val KEY_RATE = "speech_rate"

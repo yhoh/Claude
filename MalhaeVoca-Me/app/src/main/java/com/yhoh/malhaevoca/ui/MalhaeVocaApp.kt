@@ -61,6 +61,10 @@ fun MalhaeVocaApp(vm: StudyViewModel = viewModel()) {
                         vm.startCourse(reviewOnly)
                         nav.navigate("course")
                     },
+                    onResume = {
+                        vm.resumeCourse()
+                        nav.navigate("course")
+                    },
                     onOpenSettings = { nav.navigate("settings") },
                 )
             }
