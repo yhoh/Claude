@@ -103,6 +103,18 @@ object SpeechGrader {
         return -1
     }
 
+    /**
+     * 화면 표시용: 들린 말을 띄어쓰기 단위로 나누고, 빈칸 정답 단어인 조각에 true를 붙인다.
+     * (줄임말·숫자도 정규화해서 비교: "10"은 ten과 같다)
+     */
+    fun highlight(text: String, target: String): List<Pair<String, Boolean>> {
+        val targetWords = normalize(target)
+        return text.split(Regex("\\s+")).filter { it.isNotEmpty() }.map { token ->
+            val norm = normalize(token)
+            token to (norm.isNotEmpty() && norm == targetWords)
+        }
+    }
+
     // ---------- 정규화 ----------
 
     private val contractions = mapOf(

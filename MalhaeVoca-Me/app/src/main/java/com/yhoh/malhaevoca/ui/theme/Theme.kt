@@ -9,6 +9,8 @@ import androidx.compose.ui.graphics.Color
 
 val Correct = Color(0xFF2E9E5B)
 val Wrong = Color(0xFFE5484D)
+/** 맞힌 빈칸 단어 강조색 */
+val Highlight = Color(0xFFFF8F00)
 
 private val light = lightColorScheme(
     primary = Color(0xFF3D5AFE),
