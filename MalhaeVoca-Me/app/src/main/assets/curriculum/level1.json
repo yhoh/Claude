@@ -4596,9 +4596,9 @@
     ],
     "fixes": [
      {
-      "right": "I stayed home because I was sick.",
-      "wrong": "I stayed home so I was sick.",
-      "ko": "아파서 집에 있었어요."
+      "right": "We stayed home because it rained.",
+      "wrong": "We stayed home so it rained.",
+      "ko": "비가 와서 우리는 집에 있었어요."
      },
      {
       "right": "I like apples and bananas.",
