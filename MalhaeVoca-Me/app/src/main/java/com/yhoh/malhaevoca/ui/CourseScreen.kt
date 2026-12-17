@@ -43,7 +43,9 @@ import com.yhoh.malhaevoca.learn.Area
 import com.yhoh.malhaevoca.learn.AreaScore
 import com.yhoh.malhaevoca.learn.ArrangeQuestion
 import com.yhoh.malhaevoca.learn.ChoiceQuestion
+import com.yhoh.malhaevoca.learn.Difficulty
 import com.yhoh.malhaevoca.learn.GrammarCard
+import com.yhoh.malhaevoca.learn.Question
 import com.yhoh.malhaevoca.learn.QuestionType
 import com.yhoh.malhaevoca.learn.Sentence
 import com.yhoh.malhaevoca.learn.SpeakClozeQuestion
@@ -80,6 +82,15 @@ fun CourseScreen(vm: StudyViewModel, onExit: () -> Unit) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
+            // 문제 난이도 표시 (쉬움·보통·어려움)
+            (step as? Question)?.let { q ->
+                Spacer(Modifier.padding(3.dp))
+                Text(
+                    q.difficulty.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = difficultyColor(q.difficulty),
+                )
+            }
             Spacer(Modifier.padding(4.dp))
             Text("${session.index + 1} / ${session.total}", style = MaterialTheme.typography.labelMedium)
         }
@@ -253,7 +264,11 @@ private fun ArrangeView(vm: StudyViewModel, q: ArrangeQuestion) {
         else Text(q.sentence.ko, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(16.dp))
 
-        // 만든 문장
+        if (q.distractors > 0) {
+            Text("필요 없는 카드도 섞여 있어요", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
+            Spacer(Modifier.height(8.dp))
+        }
+        // 만든 문장 (쉬움 문제는 앞부분 단어가 미리 놓여 있다)
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
             modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
@@ -263,6 +278,9 @@ private fun ArrangeView(vm: StudyViewModel, q: ArrangeQuestion) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                q.prefilled.forEach { word ->
+                    OutlinedButton(onClick = {}, enabled = false) { Text(word) }
+                }
                 chosen.forEach { idx ->
                     OutlinedButton(onClick = { if (!checked) chosen.remove(idx) }) { Text(q.cards[idx]) }
                 }
@@ -273,7 +291,7 @@ private fun ArrangeView(vm: StudyViewModel, q: ArrangeQuestion) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             q.cards.forEachIndexed { idx, card ->
                 if (idx !in chosen) {
-                    Button(onClick = { if (!checked) chosen.add(idx) }) { Text(card) }
+                    Button(onClick = { if (!checked && chosen.size < q.needed) chosen.add(idx) }) { Text(card) }
                 }
             }
         }
@@ -292,7 +310,7 @@ private fun ArrangeView(vm: StudyViewModel, q: ArrangeQuestion) {
                         vm.answer(correct)
                         vm.speak(q.sentence.en)
                     },
-                    enabled = chosen.size == q.cards.size,
+                    enabled = chosen.size == q.needed,
                     modifier = Modifier.weight(1f).height(52.dp),
                 ) { Text("확인") }
             }
@@ -360,4 +378,12 @@ private fun posLabel(pos: String) = when (pos) {
     "interjection" -> "감탄사"
     "number" -> "숫자"
     else -> pos
+}
+
+/** 난이도 글자 색 */
+@Composable
+private fun difficultyColor(d: Difficulty): Color = when (d) {
+    Difficulty.EASY -> Correct
+    Difficulty.NORMAL -> MaterialTheme.colorScheme.primary
+    Difficulty.HARD -> Wrong
 }

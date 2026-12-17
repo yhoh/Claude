@@ -68,6 +68,7 @@ fun SpeakClozeView(vm: StudyViewModel, q: SpeakClozeQuestion, onNext: () -> Unit
     var awaiting by remember { mutableStateOf(false) }
     var typing by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
+    var showTranslation by remember { mutableStateOf(false) }
 
     // 다른 문제로 넘어가면 듣던 것을 멈춘다
     DisposableEffect(Unit) { onDispose { vm.listener.reset() } }
@@ -153,7 +154,15 @@ fun SpeakClozeView(vm: StudyViewModel, q: SpeakClozeQuestion, onNext: () -> Unit
             else -> BlankFill.EMPTY
         }
         Text(clozeSentence(q, fill), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-        Text(q.sentence.ko, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.outline)
+        // 어려움: 문장 뜻을 숨겨 두고 힌트로 볼 수 있다. 쉬움: 빈칸 단어 뜻도 보여 준다
+        if (!q.hideTranslation || showTranslation || graded != null) {
+            Text(q.sentence.ko, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.outline)
+        } else {
+            TextButton(onClick = { showTranslation = true }) { Text("💡 문장 뜻 보기") }
+        }
+        if (q.showMeaning) {
+            Text("빈칸 단어 뜻: ${q.word.ko}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        }
         Spacer(Modifier.height(20.dp))
 
         if (awaiting && listenState is Listener.State.Listening) {
@@ -282,7 +291,7 @@ private fun clozeSentence(q: SpeakClozeQuestion, fill: BlankFill): AnnotatedStri
     val parts = q.prompt.split("_____", limit = 2)
     append(parts[0])
     when (fill) {
-        BlankFill.EMPTY -> append("_____")
+        BlankFill.EMPTY -> append(q.blankLabel)
         BlankFill.HIT -> withStyle(hitStyle) { append(q.answer) }
         BlankFill.WRONG -> withStyle(SpanStyle(color = Wrong, fontWeight = FontWeight.Bold)) { append(q.answer) }
     }
