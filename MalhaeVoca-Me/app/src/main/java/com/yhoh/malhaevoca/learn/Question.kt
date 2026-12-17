@@ -17,6 +17,24 @@ enum class Section(val label: String) {
     SPEAKING("말하기"),
 }
 
+/**
+ * 문제 난이도. 한 구간 안에 세 가지를 골고루 넣고 쉬운 것부터 낸다 (2026-12-17 영환 요청).
+ * - 쉬움: 힌트가 더 많다 (첫 글자, 일부 단어를 미리 놓은 카드, 보기 2개, 따라 말하기)
+ * - 보통: 기본 문제
+ * - 어려움: 힌트가 적다 (뜻 숨김, 방해 카드, 헷갈리는 보기, 한국어만 보고 영어로 말하기)
+ */
+enum class Difficulty(val label: String) {
+    EASY("쉬움"),
+    NORMAL("보통"),
+    HARD("어려움"),
+    ;
+
+    companion object {
+        /** 문제 n개에 쉬움·보통·어려움을 골고루 나눠 준다 (쉬운 것부터) */
+        fun spread(n: Int): List<Difficulty> = List(n) { i -> entries[i * entries.size / n] }
+    }
+}
+
 /** 복습 항목 종류 */
 enum class ItemKind { WORD, SENTENCE }
 
@@ -38,6 +56,7 @@ sealed interface Question : Step {
     val itemKind: ItemKind
     val area: Area
     val type: String
+    val difficulty: Difficulty
 }
 
 /**
@@ -61,11 +80,16 @@ data class ChoiceQuestion(
     val fullSentence: Sentence,
     /** 문제를 낼 때 소리로 들려줄 영어 (듣기 문제) */
     val listen: Boolean = false,
+    override val difficulty: Difficulty = Difficulty.NORMAL,
 ) : Question {
     fun isCorrect(chosen: Int) = chosen == answerIndex
 }
 
-/** 섞인 단어 카드를 순서대로 눌러 문장을 만드는 문제 */
+/**
+ * 섞인 단어 카드를 순서대로 눌러 문장을 만드는 문제.
+ * - 쉬움: 문장 앞부분 단어(prefilled)를 미리 놓아 준다
+ * - 어려움: 정답에 없는 방해 카드(distractors개)가 섞여 있다
+ */
 data class ArrangeQuestion(
     override val section: Section,
     override val itemId: String?,
@@ -77,9 +101,18 @@ data class ArrangeQuestion(
     val cards: List<String>,
     /** true면 한국어 대신 소리를 듣고 배열한다 (받아쓰기) */
     val listen: Boolean = false,
+    override val difficulty: Difficulty = Difficulty.NORMAL,
+    /** 미리 놓아 둔 앞부분 단어 (쉬움) */
+    val prefilled: List<String> = emptyList(),
+    /** cards 안에 섞인, 정답에 없는 카드 수 (어려움) */
+    val distractors: Int = 0,
 ) : Question {
+    /** 사용자가 골라야 하는 카드 수 */
+    val needed: Int get() = cards.size - distractors
+
+    /** chosenCards: 사용자가 고른 카드 (미리 놓은 단어는 빼고) */
     fun isCorrect(chosenCards: List<String>) =
-        TextMatch.sameSentence(chosenCards.joinToString(" "), sentence.en)
+        TextMatch.sameSentence((prefilled + chosenCards).joinToString(" "), sentence.en)
 }
 
 /**
@@ -92,6 +125,7 @@ data class SpeakClozeQuestion(
     val word: Word,
     /** 빈칸으로 바꾼 문장 */
     val prompt: String,
+    override val difficulty: Difficulty = Difficulty.NORMAL,
 ) : Question {
     override val itemId: String get() = word.id
     override val itemKind: ItemKind get() = ItemKind.WORD
@@ -102,16 +136,28 @@ data class SpeakClozeQuestion(
 
     /** 정답 기회 (첫 번째가 틀리면 한 번 더 말할 수 있다) */
     val maxTries: Int get() = 2
+
+    /** 쉬움: 빈칸에 첫 글자와 글자 수를 보여 준다 (예: g____). 그 밖에는 빈칸만 */
+    val blankLabel: String
+        get() = if (difficulty == Difficulty.EASY) {
+            answer.split(" ").joinToString(" ") { w -> w.take(1) + "_".repeat((w.length - 1).coerceAtLeast(1)) }
+        } else "_____"
+
+    /** 쉬움: 단어 뜻도 보여 준다 */
+    val showMeaning: Boolean get() = difficulty == Difficulty.EASY
+
+    /** 어려움: 한국어 문장 뜻을 처음에 숨긴다 (힌트 버튼으로 볼 수 있다) */
+    val hideTranslation: Boolean get() = difficulty == Difficulty.HARD
 }
 
 /** 문장 말하기 문제의 종류 */
-enum class SpeakMode(val instruction: String, val type: String) {
+enum class SpeakMode(val instruction: String, val type: String, val difficulty: Difficulty) {
     /** 듣고 똑같이 따라 말하기 (영어 문장이 보인다) */
-    REPEAT("듣고 똑같이 따라 말하세요", "speak_repeat"),
-    /** 한국어 뜻을 보고 영어로 말하기 (힌트를 누르면 영어가 보인다) */
-    TRANSLATE("한국어 뜻을 보고 영어로 말하세요", "speak_translate"),
+    REPEAT("듣고 똑같이 따라 말하세요", "speak_repeat", Difficulty.EASY),
     /** 대화문에서 B 역할 말하기 (A의 말은 소리로 들려준다) */
-    ROLEPLAY("대화에서 B가 되어 말하세요", "speak_roleplay"),
+    ROLEPLAY("대화에서 B가 되어 말하세요", "speak_roleplay", Difficulty.NORMAL),
+    /** 한국어 뜻을 보고 영어로 말하기 (힌트를 누르면 영어가 보인다) */
+    TRANSLATE("한국어 뜻을 보고 영어로 말하세요", "speak_translate", Difficulty.HARD),
 }
 
 /**
@@ -129,6 +175,7 @@ data class SpeakSentenceQuestion(
 ) : Question {
     override val area: Area get() = Area.SPEAKING
     override val type: String get() = mode.type
+    override val difficulty: Difficulty get() = mode.difficulty
     val maxTries: Int get() = 2
 }
 

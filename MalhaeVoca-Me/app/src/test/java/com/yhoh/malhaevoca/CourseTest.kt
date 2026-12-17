@@ -6,6 +6,7 @@ import com.yhoh.malhaevoca.learn.AreaScore
 import com.yhoh.malhaevoca.learn.ChoiceQuestion
 import com.yhoh.malhaevoca.learn.CourseBuilder
 import com.yhoh.malhaevoca.learn.CourseSession
+import com.yhoh.malhaevoca.learn.Difficulty
 import com.yhoh.malhaevoca.learn.DueItem
 import com.yhoh.malhaevoca.learn.GrammarCard
 import com.yhoh.malhaevoca.learn.ItemKind
@@ -55,8 +56,16 @@ class CourseTest {
                         assertTrue(q.isCorrect(q.answerIndex))
                     }
                     is ArrangeQuestion -> {
-                        assertTrue(q.isCorrect(TextMatch.cards(q.sentence.en)))
-                        assertEquals(TextMatch.cards(q.sentence.en).sorted(), q.cards.sorted())
+                        val words = TextMatch.cards(q.sentence.en)
+                        val rest = words.drop(q.prefilled.size)
+                        assertEquals(words.take(q.prefilled.size), q.prefilled)
+                        assertTrue(q.isCorrect(rest))
+                        assertEquals(rest.size, q.needed)
+                        // 정답 카드는 모두 있고, 나머지는 문장에 없는 방해 카드
+                        val left = q.cards.toMutableList()
+                        rest.forEach { assertTrue("카드 없음: $it", left.remove(it)) }
+                        assertEquals(q.distractors, left.size)
+                        left.forEach { d -> assertTrue(words.none { it.equals(d, ignoreCase = true) }) }
                     }
                     is SpeakSentenceQuestion -> {
                         // 정답 문장을 그대로 말하면 100점
@@ -74,6 +83,50 @@ class CourseTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `구간마다 쉬움 보통 어려움이 골고루 있고 쉬운 문제부터 낸다`() {
+        val due = c.lesson(1)!!.words.map { DueItem(it.id, ItemKind.WORD) } +
+            (0 until 3).map { DueItem(c.lesson(1)!!.grammarSentenceId(it), ItemKind.SENTENCE) }
+        for (seed in 1..5) for (lesson in c.lessons.drop(1)) {
+            val steps = builder(seed).build(lesson, due)
+            for (section in Section.entries) {
+                val levels = steps.filter { it.section == section }.filterIsInstance<Question>().map { it.difficulty }
+                assertEquals("$section 순서: $levels", levels.sorted(), levels)
+                assertEquals("$section 난이도: $levels", Difficulty.entries.toSet(), levels.toSet())
+            }
+        }
+    }
+
+    @Test
+    fun `난이도를 고르게 나눈다`() {
+        val ten = Difficulty.spread(10)
+        assertEquals(10, ten.size)
+        assertEquals(listOf(4, 3, 3), Difficulty.entries.map { d -> ten.count { it == d } })
+        assertEquals(listOf(Difficulty.EASY), Difficulty.spread(1))
+        assertTrue(Difficulty.spread(0).isEmpty())
+    }
+
+    @Test
+    fun `쉬운 빈칸은 첫 글자 힌트, 어려운 빈칸은 뜻을 숨긴다`() {
+        val w = c.allWords.first { it.en == "child" }
+        val easy = builder().speakCloze(w, Section.WORDS, Difficulty.EASY)
+        assertEquals("c_______", easy.blankLabel)
+        assertTrue(easy.showMeaning)
+        val hard = builder().speakCloze(w, Section.WORDS, Difficulty.HARD)
+        assertEquals("_____", hard.blankLabel)
+        assertTrue(hard.hideTranslation)
+        val getUp = c.allWords.firstOrNull { it.form == "get up" }
+        if (getUp != null) assertEquals("g__ u_", builder().speakCloze(getUp, Section.WORDS, Difficulty.EASY).blankLabel)
+    }
+
+    @Test
+    fun `쉬운 듣고 고르기는 보기 2개, 보통과 어려움은 4개`() {
+        val s = c.lesson(1)!!.words[0].sentence
+        assertEquals(2, builder().listenSentence(null, s, Section.LISTENING, Difficulty.EASY).options.size)
+        assertEquals(4, builder().listenSentence(null, s, Section.LISTENING, Difficulty.NORMAL).options.size)
+        assertEquals(4, builder().listenSentence(null, s, Section.LISTENING, Difficulty.HARD).options.size)
     }
 
     @Test
@@ -162,8 +215,11 @@ class CourseTest {
 
     @Test
     fun `말하기가 약하면 문장 복습을 말하기로 낸다`() {
-        val due = (1..3).map { DueItem("u01-g$it", ItemKind.SENTENCE) }
-        val steps = builder().buildReviewOnly(due, Area.SPEAKING)
-        assertTrue(steps.count { it is SpeakSentenceQuestion } >= 1)
+        val due = (0 until 3).map { DueItem(c.lesson(1)!!.grammarSentenceId(it), ItemKind.SENTENCE) }
+        // 약한 영역은 70% 확률로 고르므로 여러 시드를 합쳐 본다 (15문제 중 1/3 이상)
+        val speaking = (1..5).sumOf { seed ->
+            builder(seed).buildReviewOnly(due, Area.SPEAKING).count { it is SpeakSentenceQuestion }
+        }
+        assertTrue("말하기 복습 $speaking", speaking >= 5)
     }
 }
